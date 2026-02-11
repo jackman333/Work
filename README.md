@@ -5,7 +5,10 @@
 
 #### 软件架构
 软件架构说明
-
+后端采用springboot开发，数据库采用mysql。
+功能模块：
+1.  权限与用户模块：管理员、宠物主人、医生、护士三方模块，技术使用springboot+mybatis-plus+spring-security+jwt+RBAC模型。
+2. 
 
 #### 安装教程
 

@@ -1,4 +1,4 @@
-package zjc.Vo;
+package zjc.Dto;
 
 import lombok.Data;
 
@@ -6,7 +6,7 @@ import lombok.Data;
 注册接收参数VO
  */
 @Data
-public class RegisterVo {
+public class RegisterDto {
     /**
      * 登录账号
      */
@@ -36,6 +36,10 @@ public class RegisterVo {
      * 头像URL
      */
     private String avatar;
+    /**
+     * 角色类型
+     */
+    private Object roleType;
     /**
      * 科室ID（医生专用）
      */

@@ -1,0 +1,67 @@
+package zjc.auth.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import zjc.Dto.PetOwnerDto;
+import zjc.auth.mapper.PetOwnerMapper;
+import zjc.auth.mapper.UserMapper;
+import zjc.auth.service.OwnerService;
+import zjc.entity.PetOwner;
+import zjc.entity.User;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class OwnerServiceImpl extends ServiceImpl<UserMapper, User> implements OwnerService {
+    @Autowired
+    private PetOwnerMapper  petOwnerMapper;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    /*
+    宠物主人权限查询逻辑
+     */
+
+    // 根据用户名查询用户
+    @Override
+    public PetOwner getByUsername(String username) {
+        return petOwnerMapper.selectByUsername(username);
+    }
+    // 根据用户ID查询角色编码
+    @Override
+    public List<String> getRoleCodesByUserId(Long userId) {
+        return petOwnerMapper.selectRoleCodesByUserId(userId);
+    }
+    // 根据用户ID查询权限编码
+    @Override
+    public List<String> getPermCodesByUserId(Long userId) {
+        return petOwnerMapper.selectPermCodesByUserId(userId);
+    }
+
+
+
+    /*
+     *宠物主人注册
+     */
+    @Override
+    public void register(PetOwnerDto petOwnerDto)
+    {
+        PetOwner petOwner = new PetOwner();
+        BeanUtils.copyProperties(petOwnerDto, petOwner);
+        petOwner.setPassword(passwordEncoder.encode(petOwnerDto.getPassword()));
+        petOwner.setMemberlevel("NORMAL");
+        petOwner.setStatus(1);
+        petOwner.setCreateTime(LocalDateTime.now());
+        petOwner.setRegisterTime(LocalDateTime.now());
+        petOwner.setIs_deleted(0);
+
+        //保存用户
+        petOwnerMapper.save(petOwner);
+        //添加角色
+        petOwnerMapper.AddRole(petOwner.getId(), 3);
+    }
+}

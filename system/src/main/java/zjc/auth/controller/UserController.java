@@ -1,0 +1,115 @@
+package zjc.auth.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+import zjc.Vo.PageResult;
+import zjc.auth.service.UserService;
+import zjc.entity.DoctorSchedule;
+import zjc.entity.User;
+import zjc.result.Result;
+import zjc.utils.SecurityContextUtil;
+
+/*
+管理员及员工操作
+ */
+@RestController
+@RequestMapping("/user")
+public class UserController {
+    @Autowired
+    private UserService userService;
+
+    /*
+    管理员操作
+     */
+
+    //新增员工
+    @PreAuthorize("hasAuthority('sys:user:add')")
+    @PostMapping("add")
+    public Result<User> add(@RequestBody User user) {
+        userService.add(user);
+        return Result.success();
+    }
+
+    //根据ID查询单条用户信息
+    @PreAuthorize("hasAuthority('sys:info:query')")
+    @GetMapping("/{id}")
+    public Result<User> getById(@PathVariable("id") Long id) {
+        User user = userService.getById(id);
+        if (user == null) {
+            return Result.fail("用户不存在或已删除");
+        }
+        return Result.success(user);
+    }
+
+    //todo 分页查询宠物主人列表
+
+
+    //分页查询用户列表
+    @PreAuthorize("hasAuthority('sys:user:list')")
+    @GetMapping("/page")
+    public Result<PageResult<User>> listPage(
+            @RequestParam(defaultValue = "1") Integer pageNum, // 默认第1页
+            @RequestParam(defaultValue = "10") Integer pageSize // 默认每页10条
+    ) {
+        PageResult<User> pageResult = userService.listPage(pageNum, pageSize);
+        return Result.success(pageResult);
+    }
+
+    //修改用户信息(公用接口)
+
+    @PreAuthorize("hasAuthority('sys:info:update')")
+    @PutMapping("/update")
+    public Result<Void> update(@RequestBody User user) {
+        boolean success = userService.update(user);
+        if (success) {
+            return Result.success();
+        }
+        return Result.fail("修改失败，请检查用户ID是否存在");
+    }
+
+    /**
+     * 删除用户（逻辑删除）
+     * DELETE请求：/user/{id}
+     */
+    @PreAuthorize("hasAuthority('sys:user:delete')")
+    @DeleteMapping("/delete/{id}")
+    public Result<Void> removeById(@PathVariable("id") Long id) {
+        boolean success = userService.removeById(id);
+        if (success) {
+            return Result.success();
+        }
+        return Result.fail("删除失败，请检查用户ID是否存在");
+    }
+
+    /*
+    员工操作
+     */
+
+    //员工查询
+    @PreAuthorize("hasAuthority('sys:info:query')")
+    @GetMapping("/find")
+    public Result<User> getById() {
+        Long userid=SecurityContextUtil.getCurrentUserId();
+        User user = userService.getById(userid);
+        if (user == null) {
+            return Result.fail("用户不存在或已删除");
+        }
+        return Result.success(user);
+    }
+
+
+    /*
+    业务管理
+     */
+
+    //新增排班医生
+    @PreAuthorize("hasAuthority('sys:info:add')")
+    @PostMapping("addshedule")
+    public Result<User> AddShedule(@RequestBody DoctorSchedule doctorSchedule) {
+        userService.addshedule(doctorSchedule);
+        return Result.success();
+    }
+
+}
