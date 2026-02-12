@@ -3,7 +3,8 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="zjc.mapper.AppointmentMapper">
-   <!--查询医生排班信息-->
+
+    <!--查询医生排班信息-->
     <select id="selectPageList" resultType="zjc.vo.DoctorScheduleVo">
         SELECT su.real_name AS doctorName,
                su.avatar    AS doctorImage,
@@ -18,13 +19,22 @@
         WHERE
             su.is_deleted = 0
           AND su.status = 1
+          AND ds.booked_count &lt; ds.max_appointments
             -- 业务过滤条件：指定日期 + 排班状态为可用
           AND ds.schedule_date =#{date} -- 替换为目标日期
           AND ds.status = 'AVAILABLE' -- 仅查可预约的排班
     </select>
+    <select id="selectbydoctorid" resultType="java.lang.String">
+        select status
+        from doctor_schedule
+        where doctor_id = #{doctorId}
+          AND id = #{scheduleId}
+          AND booked_count &lt; max_appointments
+        FOR UPDATE
+    </select>
 
 
-    <!--查询预约医生信息-->
+    <!--插入预约单-->
     <insert id="addAppointment">
         INSERT INTO appointment (
         appointment_no,
@@ -51,4 +61,50 @@
         #{cancelReason}
         )
     </insert>
+
+
+    <update id="updateSchedule">
+        UPDATE doctor_schedule
+        SET booked_count = booked_count + 1
+        WHERE  id= #{scheduleId}
+        AND booked_count &lt; max_appointments
+    </update>
+
+
+    <select id="selectappointments" resultType="zjc.vo.AppointmentVo">
+        select a.appointment_no,
+               p.pet_name,
+               u.real_name,
+               a.appointment_date,
+               a.time_slot,
+               a.symptom_desc,
+               a.status,
+               a.cancel_reason
+        from appointment a
+                 left join sys_user u on a.doctor_id = u.id
+                 left join pet p on a.pet_id = p.id
+        where a.owner_id = #{ownerId}
+    </select>
+
+    <update id="cancelAppointment" parameterType="zjc.entity.Appointment">
+        update appointment
+        <set>
+            cancel_reason = #{cancelReason},
+            status = 'CANCELLED',
+            update_time = now()
+        </set>
+        WHERE appointment_no = #{appointmentNo}
+    </update>
+
+    <select id="selectappointment" resultType="java.lang.Long">
+        select schedule_id
+        from appointment
+        where appointment_no = #{appointmentid}
+    </select>
+
+    <update id="cancelbooked_count">
+        update doctor_schedule
+        set booked_count = booked_count - 1
+        where id = #{scheduleId}
+    </update>
 </mapper>

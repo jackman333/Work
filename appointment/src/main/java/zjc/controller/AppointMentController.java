@@ -12,6 +12,7 @@ import zjc.entity.PetAddDTO;
 import zjc.entity.PetOwner;
 import zjc.result.Result;
 import zjc.service.AppointMentService;
+import zjc.vo.AppointmentVo;
 import zjc.vo.DoctorScheduleVo;
 
 import java.time.LocalDate;
@@ -25,12 +26,12 @@ public class AppointMentController {
     private AppointMentService appointMentService;
 
     /*
-    预约流程
+    主人预约流程
      */
 
     //查看医生排班
     @PreAuthorize("hasRole('ROLE_OWNER')")
-    @GetMapping("/page")
+    @GetMapping("owner/page")
     public Result<PageResult<DoctorScheduleVo>> DoctorSchedulelist(
             @RequestParam LocalDate date,
             @RequestParam(defaultValue = "1") Integer pageNum, // 默认第1页
@@ -39,31 +40,60 @@ public class AppointMentController {
         PageResult<DoctorScheduleVo> pageResult = appointMentService.listPage(date,pageNum, pageSize);
         if (pageResult.getTotal() == 0)
         {
-            return Result.fail("当日无医生排班");
+            return Result.fail("该时间无医生排班");
         }
         return Result.success(pageResult);
     }
     //预约医生
-    @PostMapping("/add")
+    @PostMapping("owner/add")
     @PreAuthorize("hasRole('ROLE_OWNER')")
-    public Result<Boolean> AddAppointment(@Validated @RequestBody AppointmentDto appointmentDto) {
-        appointMentService.addAppointment(appointmentDto);
-        return Result.success();
+    public Result AddAppointment(@Validated @RequestBody AppointmentDto appointmentDto) {
+        Result result=appointMentService.AddRedissonLock(appointmentDto);
+        return result;
     }
     //查看预约
     @PreAuthorize("hasRole('ROLE_OWNER')")
-    @GetMapping("/get")
-    public Result<PageResult<PetOwner>> getMyAppointments(
+    @GetMapping("owner/get")
+    public Result<PageResult<AppointmentVo>> getMyAppointments(
+            @RequestParam(defaultValue = "1") Integer pageNum, // 默认第1页
+            @RequestParam(defaultValue = "10") Integer pageSize // 默认每页10条
+    ) {
+        PageResult<AppointmentVo> pageResult=appointMentService.GetMyAppointments(pageNum, pageSize);
+        return Result.success(pageResult);
+    }
+    //取消预约
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @PutMapping("owner/cancel")
+    public Result<Void> CancelAppointment(@RequestBody Appointment appointment) {
+        Result result=appointMentService.cancelAppointment(appointment);
+        return result;
+    }
+
+    /*
+    医生处理预约
+     */
+
+    //查看预约
+    @PreAuthorize("hasRole('ROLE_DOCTOR')")
+    @GetMapping("doctor/get")
+    public Result<PageResult<PetOwner>> getAppointments(
             @RequestParam(defaultValue = "1") Integer pageNum, // 默认第1页
             @RequestParam(defaultValue = "10") Integer pageSize // 默认每页10条
     ) {
         return Result.success();
     }
-    //取消预约
-    @PreAuthorize("hasRole('ROLE_OWNER')")
-    @PutMapping("/cancel")
-    public Result<Void> CancelAppointment(@RequestBody PetOwner petOwner) {
+    //处理预约
+    @PreAuthorize("hasRole('ROLE_DOCTOR')")
+    @PutMapping("doctor/confine")
+    public Result<Void> ConfineAppointment(@RequestBody PetOwner petOwner) {
         return Result.fail("修改失败，请检查ID是否存在");
     }
 
+    //取消预约
+    @PreAuthorize("hasRole('ROLE_DOCTOR')")
+    @PutMapping("doctor/cancel")
+    public Result<Void> CancelAppointment(@PathVariable Long appointmentid) {
+
+        return Result.fail("修改失败，请检查ID是否存在");
+    }
 }
