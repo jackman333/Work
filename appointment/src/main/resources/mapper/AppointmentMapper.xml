@@ -118,6 +118,7 @@
         select schedule_id
         from appointment
         where appointment_no = #{AppointmentNo}
+            FOR UPDATE          --行锁保护
     </select>
 
     <update id="cancelbooked_count">
@@ -134,5 +135,35 @@
         WHERE appointment_no = #{appointmentNo}
     </update>
 
+    <select id="selectappointmentstatus" resultType="zjc.constant.AppointmentStatus">
+        select status
+        from appointment
+        where appointment_no = #{appointmentNo}
+    </select>
 
+    <select id="findExpiredAppointments" resultType="zjc.entity.Appointment">
+        SELECT *
+        FROM appointment
+        WHERE status = 'PENDING'
+          AND (
+                    appointment_date &lt; #{today}
+                OR (
+                                appointment_date = #{today}
+                            AND (
+                                        (time_slot = 'MORNING' AND #{currentOrder} &gt; 1)
+                                        OR (time_slot = 'AFTERNOON' AND #{currentOrder} &gt; 2)
+                                        OR (time_slot = 'EVENING' AND #{currentOrder} &gt; 3)
+                                    )
+                        )
+            )
+    </select>
+
+    <update id="updateStatus">
+        update appointment
+        <set>
+            status = 'EXPIRED',
+            update_time = now()
+        </set>
+        WHERE appointment_no = #{appointmentNo}
+    </update>
 </mapper>

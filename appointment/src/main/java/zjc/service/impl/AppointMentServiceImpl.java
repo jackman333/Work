@@ -8,9 +8,11 @@ import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import zjc.Vo.PageResult;
+import zjc.constant.AppointmentStatus;
 import zjc.dto.AppointmentDto;
 import zjc.entity.Appointment;
 import zjc.mapper.AppointmentMapper;
@@ -23,6 +25,7 @@ import zjc.vo.DoctorScheduleVo;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -112,7 +115,7 @@ public class AppointMentServiceImpl implements AppointMentService {
             throw new RuntimeException("医生状态异常或预约已满");
         }
         // 2. 设置默认状态（待确认）
-        appointment.setStatus("PENDING");
+        appointment.setStatus(AppointmentStatus.PENDING);
         // 3. 调用Mapper插入数据
         int insertResult=AppointmentMapper.addAppointment(appointment);
         if (insertResult != 1) {
@@ -164,6 +167,7 @@ public class AppointMentServiceImpl implements AppointMentService {
             return Result.fail("查询预约失败："+e.getMessage());
         }
     }
+
     /*
     主人/医生取消预约
      */
@@ -188,17 +192,49 @@ public class AppointMentServiceImpl implements AppointMentService {
     /*
     医生确认预约
      */
-
+    @Transactional
     @Override
     public Result confineAppointment(String appointmentNo) {
         try {
+            AppointmentStatus status=AppointmentMapper.selectappointmentstatus(appointmentNo);
+            if (status.equals(AppointmentStatus.CANCELLED)){
+                throw new RuntimeException("预约已取消");
+            }
             //确认预约
             AppointmentMapper.confineAppointment(appointmentNo);
             //todo 通知医生和主人预约成功？
         }catch (Exception e)
             {
-            return Result.fail("确认预约失败");
+            return Result.fail("确认预约失败: "+e.getMessage());
         }
         return Result.success("确认预约成功");
+    }
+    /*
+    定时任务清理过期预约
+     */
+    // 每天0点、12点、18点执行（时段切换点）
+    @Scheduled(cron = "0 0 0,12,18 * * ?")
+    @Transactional
+    public void expireTask() {
+        LocalDate today = LocalDate.now();
+        int nowOrder = getCurrentOrder();  // MORNING=1, AFTERNOON=2, EVENING=3
+
+        // 查询并批量更新
+        List<Appointment> list = AppointmentMapper.findExpiredAppointments(today, nowOrder);
+
+        for (Appointment apt : list) {
+            // 更新状态
+            AppointmentMapper.updateStatus(apt.getAppointmentNo(),AppointmentStatus.EXPIRED);
+            // 修改排班数据--复用取消预约逻辑
+            AppointmentMapper.cancelbooked_count(apt.getScheduleId());
+            log.info("预约[{}]已过期", apt.getAppointmentNo());
+        }
+    }
+
+    private int getCurrentOrder() {
+        LocalTime t = LocalTime.now();
+        if (t.isBefore(LocalTime.NOON)) return 2;      // 12点前，上午已结束
+        if (t.isBefore(LocalTime.of(18,0))) return 3;  // 18点前，下午已结束
+        return 4;  // 晚上已结束（实际上晚上结束就是第二天了）
     }
 }

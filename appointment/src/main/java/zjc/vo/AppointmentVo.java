@@ -2,6 +2,7 @@ package zjc.vo;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import zjc.constant.AppointmentStatus;
 
 import java.time.LocalDate;
 
@@ -43,7 +44,7 @@ public class AppointmentVo {
     /**
      * 状态
      */
-    private String status;
+    private AppointmentStatus status;
 
     /**
      * 取消原因

@@ -2,11 +2,13 @@ package zjc.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+import zjc.constant.AppointmentStatus;
 import zjc.entity.Appointment;
 import zjc.vo.AppointmentVo;
 import zjc.vo.DoctorScheduleVo;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
@@ -27,4 +29,10 @@ public interface AppointmentMapper {
     void cancelbooked_count(Long scheduleId);
 
     void confineAppointment(String appointmentNo);
+    AppointmentStatus selectappointmentstatus(String appointmentNo);
+
+    List<Appointment> findExpiredAppointments(LocalDate today, int nowOrder);
+
+    void updateStatus(String appointmentNo, AppointmentStatus appointmentStatus);
+
 }
