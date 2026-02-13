@@ -18,10 +18,13 @@ public interface AppointmentMapper {
 
     int updateSchedule(Long scheduleId);
 
-    List<AppointmentVo> selectappointments(Long  userId);
+    List<AppointmentVo> selectappointments(Long  ownerId);
+    List<AppointmentVo> selectdoctorappointments(Long  userId);
     void cancelAppointment(Appointment appointment);
 
     Long selectappointment(String  AppointmentNo);
 
     void cancelbooked_count(Long scheduleId);
+
+    void confineAppointment(String appointmentNo);
 }

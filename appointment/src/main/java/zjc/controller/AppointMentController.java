@@ -1,5 +1,6 @@
 package zjc.controller;
 
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -58,8 +59,8 @@ public class AppointMentController {
             @RequestParam(defaultValue = "1") Integer pageNum, // 默认第1页
             @RequestParam(defaultValue = "10") Integer pageSize // 默认每页10条
     ) {
-        PageResult<AppointmentVo> pageResult=appointMentService.GetMyAppointments(pageNum, pageSize);
-        return Result.success(pageResult);
+        Result result=appointMentService.GetMyAppointments(pageNum, pageSize);
+        return result;
     }
     //取消预约
     @PreAuthorize("hasRole('ROLE_OWNER')")
@@ -76,24 +77,28 @@ public class AppointMentController {
     //查看预约
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @GetMapping("doctor/get")
-    public Result<PageResult<PetOwner>> getAppointments(
+    public Result<PageResult<AppointmentVo>> getAppointments(
             @RequestParam(defaultValue = "1") Integer pageNum, // 默认第1页
             @RequestParam(defaultValue = "10") Integer pageSize // 默认每页10条
     ) {
-        return Result.success();
+        //复用主人的查看逻辑
+        Result result=appointMentService.GetMyAppointments(pageNum, pageSize);
+        return result;
     }
-    //处理预约
+    //确认预约
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @PutMapping("doctor/confine")
-    public Result<Void> ConfineAppointment(@RequestBody PetOwner petOwner) {
-        return Result.fail("修改失败，请检查ID是否存在");
+    public Result<Void> ConfineAppointment(@Param("appointmentNo") String appointmentNo) {
+        Result result=appointMentService.confineAppointment(appointmentNo);
+        return result;
     }
 
     //取消预约
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @PutMapping("doctor/cancel")
-    public Result<Void> CancelAppointment(@PathVariable Long appointmentid) {
-
-        return Result.fail("修改失败，请检查ID是否存在");
+    public Result<Void> CancelDoctorAppointment(@RequestBody Appointment  appointment) {
+        //复用主人的取消逻辑
+        Result result=appointMentService.cancelAppointment(appointment);
+        return result;
     }
 }

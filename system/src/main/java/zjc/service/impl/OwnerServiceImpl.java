@@ -1,4 +1,4 @@
-package zjc.auth.service.impl;
+package zjc.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.BeanUtils;
@@ -6,9 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import zjc.Dto.PetOwnerDto;
-import zjc.auth.mapper.PetOwnerMapper;
-import zjc.auth.mapper.UserMapper;
-import zjc.auth.service.OwnerService;
+import zjc.mapper.PetOwnerMapper;
+import zjc.mapper.UserMapper;
+import zjc.service.OwnerService;
 import zjc.entity.PetOwner;
 import zjc.entity.User;
 
@@ -18,7 +18,7 @@ import java.util.List;
 @Service
 public class OwnerServiceImpl extends ServiceImpl<UserMapper, User> implements OwnerService {
     @Autowired
-    private PetOwnerMapper  petOwnerMapper;
+    private PetOwnerMapper petOwnerMapper;
     @Autowired
     private PasswordEncoder passwordEncoder;
 

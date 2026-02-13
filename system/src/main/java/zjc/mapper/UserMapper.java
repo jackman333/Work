@@ -1,4 +1,4 @@
-package zjc.auth.mapper;
+package zjc.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.*;

@@ -1,4 +1,4 @@
-package zjc.auth.service;
+package zjc.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import zjc.Vo.PageResult;

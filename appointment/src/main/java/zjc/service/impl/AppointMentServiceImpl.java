@@ -2,6 +2,8 @@ package zjc.service.impl;
 
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.BeanUtils;
@@ -21,11 +23,12 @@ import zjc.vo.DoctorScheduleVo;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
-
+@Slf4j
 @Service
 public class AppointMentServiceImpl implements AppointMentService {
     @Autowired
@@ -33,7 +36,7 @@ public class AppointMentServiceImpl implements AppointMentService {
     @Autowired
     private RedissonClient redissonClient;
     /*
-    查看医生排班
+    主人查看医生排班
      */
     @Override
     public PageResult<DoctorScheduleVo> listPage(LocalDate date, Integer pageNum, Integer pageSize) {
@@ -53,7 +56,7 @@ public class AppointMentServiceImpl implements AppointMentService {
 
 
     /*
-    预约医生
+    主人预约医生
      */
 
     // 外层方法：加分布式锁，调用添加了事务的方法
@@ -127,24 +130,42 @@ public class AppointMentServiceImpl implements AppointMentService {
 
 
     /*
-    查看预约
+    主人/医生查看预约
      */
 
     @Override
-    public PageResult<AppointmentVo> GetMyAppointments(Integer pageNum, Integer pageSize) {
+    public Result GetMyAppointments(Integer pageNum, Integer pageSize) {
         PageHelper.startPage(pageNum, pageSize);
+        //根据身份id获取预约单
         Long userId=SecurityContextUtil.getCurrentUserId();
-        List<AppointmentVo>  appointmentVos = AppointmentMapper.selectappointments(userId);
-        PageInfo<AppointmentVo> pageInfo = new PageInfo<>(appointmentVos);
-        // 4. 构造分页结果返回
-        return new PageResult<>(
-                pageInfo.getTotal(), // 总记录数
-                pageInfo.getPages(), // 总页数
-                pageInfo.getList()   // 当前页数据
-        );
+        String type=SecurityContextUtil.getCurrentUserType();
+        List<AppointmentVo> appointmentVos;
+        try {
+            if (!"STAFF".equals(type)) {
+                appointmentVos = AppointmentMapper.selectappointments(userId);
+            } else {
+                appointmentVos = AppointmentMapper.selectdoctorappointments(userId);
+            }
+            PageInfo<AppointmentVo> pageInfo = new PageInfo<>(appointmentVos);
+            // 4. 构造分页结果返回
+            PageResult<AppointmentVo> pageResult = new PageResult<>(
+                    pageInfo.getTotal(), // 总记录数
+                    pageInfo.getPages(), // 总页数
+                    pageInfo.getList()   // 当前页数据
+            );
+            if (pageResult.getList().isEmpty())
+            {
+                throw new RuntimeException("没有预约记录");
+            }
+            return Result.success(pageResult);
+        }catch (Exception e)
+        {
+            log.error("查询预约失败",e.getMessage());
+            return Result.fail("查询预约失败："+e.getMessage());
+        }
     }
     /*
-    取消预约
+    主人/医生取消预约
      */
 
     @Transactional
@@ -161,5 +182,23 @@ public class AppointMentServiceImpl implements AppointMentService {
             return Result.fail("取消预约失败");
         }
         return Result.success("取消预约成功");
+    }
+
+
+    /*
+    医生确认预约
+     */
+
+    @Override
+    public Result confineAppointment(String appointmentNo) {
+        try {
+            //确认预约
+            AppointmentMapper.confineAppointment(appointmentNo);
+            //todo 通知医生和主人预约成功？
+        }catch (Exception e)
+            {
+            return Result.fail("确认预约失败");
+        }
+        return Result.success("确认预约成功");
     }
 }

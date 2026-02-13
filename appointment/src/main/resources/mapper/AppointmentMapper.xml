@@ -86,10 +86,28 @@
         where a.owner_id = #{ownerId}
     </select>
 
+    <select id="selectdoctorappointments" resultType="zjc.vo.AppointmentVo">
+        select a.appointment_no,
+               p.pet_name,
+               u.real_name,
+               a.appointment_date,
+               a.time_slot,
+               a.symptom_desc,
+               a.status,
+               a.cancel_reason
+        from appointment a
+                 left join sys_user u on a.doctor_id = u.id
+                 left join pet p on a.pet_id = p.id
+        where a.doctor_id = #{userId}
+        AND a.status = 'PENDING'
+    </select>
+
     <update id="cancelAppointment" parameterType="zjc.entity.Appointment">
         update appointment
         <set>
-            cancel_reason = #{cancelReason},
+            <if test="cancel_reason != null">
+                cancel_reason = #{cancelReason},
+            </if>
             status = 'CANCELLED',
             update_time = now()
         </set>
@@ -99,7 +117,7 @@
     <select id="selectappointment" resultType="java.lang.Long">
         select schedule_id
         from appointment
-        where appointment_no = #{appointmentid}
+        where appointment_no = #{AppointmentNo}
     </select>
 
     <update id="cancelbooked_count">
@@ -107,4 +125,14 @@
         set booked_count = booked_count - 1
         where id = #{scheduleId}
     </update>
+    <update id="confineAppointment">
+        update appointment
+        <set>
+            status = 'CONFIRMED',
+            update_time = now()
+        </set>
+        WHERE appointment_no = #{appointmentNo}
+    </update>
+
+
 </mapper>

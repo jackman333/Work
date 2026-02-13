@@ -1,4 +1,4 @@
-package zjc.auth.service;
+package zjc.service;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

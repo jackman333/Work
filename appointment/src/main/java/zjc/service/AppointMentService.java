@@ -15,7 +15,9 @@ public interface AppointMentService {
     Result AddRedissonLock(AppointmentDto appointmentDto);
     String addAppointment(AppointmentDto appointmentDto);
 
-    PageResult<AppointmentVo> GetMyAppointments(Integer pageNum, Integer pageSize);
+    Result GetMyAppointments(Integer pageNum, Integer pageSize);
 
     Result cancelAppointment(Appointment  appointment);
+
+    Result confineAppointment(String appointmentNo);
 }

@@ -1,11 +1,10 @@
-package zjc.auth.controller;
+package zjc.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import zjc.Vo.PageResult;
-import zjc.auth.service.UserService;
+import zjc.service.UserService;
 import zjc.entity.DoctorSchedule;
 import zjc.entity.User;
 import zjc.result.Result;

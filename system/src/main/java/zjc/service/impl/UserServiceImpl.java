@@ -1,18 +1,16 @@
-package zjc.auth.service.impl;
+package zjc.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import zjc.Vo.PageResult;
 import zjc.entity.DoctorSchedule;
 import zjc.entity.User;
-import zjc.auth.mapper.UserMapper;
-import zjc.auth.service.UserService;
+import zjc.mapper.UserMapper;
+import zjc.service.UserService;
 
 import java.time.LocalDateTime;
 import java.util.List;

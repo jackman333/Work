@@ -1,4 +1,4 @@
-package zjc.auth.controller;
+package zjc.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import zjc.Dto.LoginDto;
-import zjc.auth.service.OwnerService;
-import zjc.auth.service.OwnerUserDetailsService;
-import zjc.auth.service.UserService;
+import zjc.service.OwnerService;
+import zjc.service.OwnerUserDetailsService;
+import zjc.service.UserService;
 import zjc.Dto.PetOwnerDto;
 import zjc.entity.PetOwner;
 import zjc.entity.User;
@@ -20,9 +20,7 @@ import zjc.result.Result;
 import zjc.utils.JwtUtil;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @RestController
@@ -106,12 +104,23 @@ public class AuthController {
         }
 
         // 提取角色和权限
+//        List<String> roles = new ArrayList<>();
+//        List<String> permissions = new ArrayList<>();
+//        user.getAuthorities().forEach(auth -> {
+//            String authStr = auth.getAuthority();
+//            if (authStr.startsWith("ROLE_")) {
+//                roles.add(authStr.substring(5));
+//            } else {
+//                permissions.add(authStr);
+//            }
+//        });
+        //完整存储用户角色和权限
         List<String> roles = new ArrayList<>();
         List<String> permissions = new ArrayList<>();
         user.getAuthorities().forEach(auth -> {
             String authStr = auth.getAuthority();
             if (authStr.startsWith("ROLE_")) {
-                roles.add(authStr.substring(5));
+                roles.add(authStr);
             } else {
                 permissions.add(authStr);
             }

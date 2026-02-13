@@ -28,53 +28,20 @@ public class JwtUtil {
     private SecretKey getSecretKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
-
-    /**
-     * 生成token：仅存用户名（毕设核心，无需复杂载荷）
-     */
-//    public String generateToken(String username) {
-//        Date expireDate = new Date(System.currentTimeMillis() + expire);
-//        return Jwts.builder()
-//                .subject(username) // 仅存用户名作为唯一标识
-//                .issuedAt(new Date()) // 签发时间
-//                .expiration(expireDate) // 过期时间
-//                .signWith(getSecretKey(), Jwts.SIG.HS256) // 签名算法
-//                .compact();
-//    }
-
-    /**
-     * 从token中获取用户名
-     */
-//    public String getUsernameFromToken(String token) {
-//        try {
-//            Claims claims = Jwts.parser()
-//                    .verifyWith(getSecretKey())
-//                    .build()
-//                    .parseSignedClaims(token)
-//                    .getPayload();
-//            return claims.getSubject();
-//        } catch (Exception e) {
-//            log.error("JWT解析失败：{}", e.getMessage());
-//            return null;
-//        }
-//    }
-
     /**
      * 验证token是否有效（未过期+签名正确）
      */
-//    public boolean isTokenValid(String token) {
-//        try {
-//            Claims claims = Jwts.parser()
-//                    .verifyWith(getSecretKey())
-//                    .build()
-//                    .parseSignedClaims(token)
-//                    .getPayload();
-//            return !claims.getExpiration().before(new Date());
-//        } catch (Exception e) {
-//            log.error("JWT验证失败：{}", e.getMessage());
-//            return false;
-//        }
-//    }
+    public boolean isTokenValid(String token) {
+        Claims claims = parse(token);
+        Date expiration = claims.getExpiration();
+        try {
+            // 验证Token是否未过期（过期时间在当前时间之后）
+            return !expiration.before(new Date());
+        } catch (Exception e) {
+            log.error("JWT验证失败：{}", e.getMessage());
+            return false;
+        }
+    }
 
     /**
      * 从请求头获取token：前端格式 直接传token 或 Bearer token 都支持（毕设兼容，方便测试）
@@ -91,22 +58,26 @@ public class JwtUtil {
 
     // 员工：存id+角色列表+权限列表
     public String createUserToken(Long id, String username, List<String> roles, List<String> permissions) {
+        Date expirationDate = new Date(System.currentTimeMillis() + expire);
         return Jwts.builder()
                 .subject(username)
                 .claim("userid", id)
                 .claim("type", "STAFF")
                 .claim("roles", String.join(",", roles))
                 .claim("permissions", String.join(",", permissions))
+                .setExpiration(expirationDate)
                 .signWith(Keys.hmacShaKeyFor(secret.getBytes()))
                 .compact();
     }
 
     // 主人：只存id
     public String createOwnerToken(Long id, String username) {
+        Date expirationDate = new Date(System.currentTimeMillis() + expire);
         return Jwts.builder()
                 .subject(username)
                 .claim("userid", id)
                 .claim("type", "OWNER")
+                .setExpiration(expirationDate)
                 .signWith(Keys.hmacShaKeyFor(secret.getBytes()))
                 .compact();
     }
