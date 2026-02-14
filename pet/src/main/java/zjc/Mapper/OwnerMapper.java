@@ -2,6 +2,7 @@ package zjc.Mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.*;
+import zjc.entity.Pet;
 import zjc.entity.PetOwner;
 
 import java.util.List;
@@ -21,12 +22,8 @@ public interface OwnerMapper extends BaseMapper<PetOwner> {
     @Select("SELECT * FROM pet_owner WHERE id = #{id} AND is_deleted = 0")
     PetOwner selectById(@Param("id") Long id);
 
-    /**
-     * 分页查询宠物主人列表（过滤逻辑删除数据）
-     * 分页由PageHelper插件实现，此处仅写基础查询SQL
-     */
-    @Select("SELECT * FROM pet_owner WHERE is_deleted = 0 ORDER BY create_time DESC")
-    List<PetOwner> selectPageList();
+    @Select("SELECT * FROM pet WHERE owner_id = #{userId} ORDER BY create_time DESC")
+    List<Pet> selectPageList(Long userId);
 
     /**
      * 修改宠物主人信息（动态更新，只更新非空字段）

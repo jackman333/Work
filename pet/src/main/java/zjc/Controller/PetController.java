@@ -22,15 +22,7 @@ public class PetController {
         PetVO petVO = petService.getPetById(id);
         return petVO != null ? Result.success(petVO) : Result.fail("宠物不存在");
     }
-    /*
-    宠物疫苗记录 todo
-     */
-    @PostMapping("/vaccine")
-    @PreAuthorize("hasRole('ROLE_OWNER')")
-    public Result<Boolean> addVaccineRecord(@RequestBody PetVaccineRecord petVaccineRecord) {
-        boolean success = petService.addVaccine(petVaccineRecord);
-        return success ? Result.success(true) : Result.fail("宠物添加失败");
-    }
+
     // 更新宠物信息
     @PutMapping("/update")
     @PreAuthorize("hasRole('ROLE_OWNER')")

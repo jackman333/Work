@@ -7,9 +7,15 @@ import org.springframework.web.bind.annotation.*;
 import zjc.Service.PetOwnerService;
 import zjc.Service.PetService;
 import zjc.Vo.PageResult;
+import zjc.entity.Pet;
 import zjc.entity.PetAddDTO;
 import zjc.entity.PetOwner;
+import zjc.entity.PetVaccineRecord;
 import zjc.result.Result;
+import zjc.utils.SecurityContextUtil;
+
+import java.util.List;
+
 /*
 宠物主人操作
  */
@@ -34,32 +40,58 @@ public class PetOwnerController {
         return success ? Result.success(true) : Result.fail("宠物添加失败");
     }
 
+    /*
+    新增宠物疫苗记录
+     */
+    @PostMapping("/vaccine")
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    public Result<Boolean> addVaccineRecord(@RequestBody PetVaccineRecord petVaccineRecord) {
+        boolean success = petService.addVaccine(petVaccineRecord);
+        return success ? Result.success(true) : Result.fail("宠物疫苗记录添加失败");
+    }
+
+    /*
+    查询宠物疫苗记录
+     */
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @GetMapping("findrecordbyid")
+    public Result<PageResult<PetVaccineRecord>> getByPetId(
+            @RequestParam(defaultValue = "1") Integer pageNum, // 默认第1页
+            @RequestParam(defaultValue = "10") Integer pageSize, // 默认每页10条
+            @RequestParam    Long petId) {
+        if (petId == null || petId <= 0)
+            return Result.fail("参数错误");
+        PageResult<PetVaccineRecord>  petVaccineRecords = petService.getByPetId(pageNum, pageSize, petId);
+        if (petVaccineRecords == null) {
+            return Result.fail("宠物疫苗记录不存在或已删除");
+        }
+        return Result.success(petVaccineRecords);
+    }
     /**
      * 根据ID查询单条宠物主人信息
      * GET请求：/pet-owner/{id}
      */
     @PreAuthorize("hasRole('ROLE_OWNER')")
-    @GetMapping("findbyid/{id}")
-    public Result<PetOwner> getById(@PathVariable("id") Long id) {
-        //todo id如何从token获取？
-        PetOwner petOwner = petOwnerService.getById(id);
+    @GetMapping("findbyid")
+    public Result<PetOwner> getById() {
+        Long userid=SecurityContextUtil.getCurrentUserId();
+        PetOwner petOwner = petOwnerService.getById(userid);
         if (petOwner == null) {
             return Result.fail("宠物主人不存在或已删除");
         }
         return Result.success(petOwner);
     }
-    //todo 修改为分页查询宠物列表
     /**
-     * 分页查询宠物主人列表
+     * 分页查询宠物列表
      * GET请求：/pet-owner/page?pageNum=1&pageSize=10
      */
     @PreAuthorize("hasRole('ROLE_OWNER')")
     @GetMapping("/page")
-    public Result<PageResult<PetOwner>> listPage(
+    public Result<PageResult<Pet>> listPage(
             @RequestParam(defaultValue = "1") Integer pageNum, // 默认第1页
             @RequestParam(defaultValue = "10") Integer pageSize // 默认每页10条
     ) {
-        PageResult<PetOwner> pageResult = petOwnerService.listPage(pageNum, pageSize);
+        PageResult<Pet> pageResult = petOwnerService.listPage(pageNum, pageSize);
         return Result.success(pageResult);
     }
 
@@ -78,5 +110,5 @@ public class PetOwnerController {
         return Result.fail("修改失败，请检查ID是否存在");
     }
 
-    //todo 查看宠物病例、修改宠物信息
+    //todo 查看宠物病例、查看处方、查看收费
 }

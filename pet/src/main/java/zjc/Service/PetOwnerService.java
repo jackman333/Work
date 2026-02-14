@@ -1,6 +1,7 @@
 package zjc.Service;
 
 import zjc.Vo.PageResult;
+import zjc.entity.Pet;
 import zjc.entity.PetOwner;
 
 /**
@@ -19,7 +20,7 @@ public interface PetOwnerService {
      * @param pageNum 当前页码
      * @param pageSize 每页条数
      */
-    PageResult<PetOwner> listPage(Integer pageNum, Integer pageSize);
+    PageResult<Pet> listPage(Integer pageNum, Integer pageSize);
 
     /**
      * 修改宠物主人信息
