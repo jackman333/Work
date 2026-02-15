@@ -8,7 +8,9 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
+/*
+护士创建就诊记录
+ */
 @TableName(value ="consultation")
 @Data
 public class ConsultationDto {
