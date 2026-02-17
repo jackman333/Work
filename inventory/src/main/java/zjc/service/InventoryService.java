@@ -1,0 +1,31 @@
+package zjc.service;
+
+import zjc.dto.InventoryDeductDTO;
+
+import java.util.List;
+
+/**
+ * 库存服务接口
+ */
+public interface InventoryService {
+
+    /**
+     * 扣减库存（先进先出策略）
+     * @param medicineId 药品ID
+     * @param requiredQuantity 需要数量
+     * @param relatedId 关联业务ID
+     * @param relatedType 关联业务类型
+     * @param operatorId 操作人ID
+     * @return 扣减明细列表
+     */
+    List<InventoryDeductDTO> deductInventory(Long medicineId, Integer requiredQuantity,
+                                             Long relatedId, String relatedType, Long operatorId);
+
+    /**
+     * 检查库存是否充足
+     * @param medicineId 药品ID
+     * @param requiredQuantity 需要数量
+     * @return 是否充足
+     */
+    boolean checkStock(Long medicineId, Integer requiredQuantity);
+}
