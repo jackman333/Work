@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import zjc.entity.Inventory;
+import zjc.entity.Medicine;
 
 import java.util.List;
 
@@ -33,9 +34,9 @@ public interface InventoryMapper extends BaseMapper<Inventory> {
             "status = CASE WHEN quantity - #{deductQuantity} <= 0 THEN 'EMPTY' ELSE status END, " +
             "update_time = NOW() " +
             "WHERE id = #{inventoryId} " +
-            "AND quantity >= #{deductQuantity} " +
-            "AND version = #{version}")
+            "AND quantity >= #{deductQuantity} ")
     int deductStock(@Param("inventoryId") Long inventoryId,
-                    @Param("deductQuantity") Integer deductQuantity,
-                    @Param("version") Integer version);
+                    @Param("deductQuantity") Integer deductQuantity);
+    @Select("SELECT medicine_name,specification FROM medicine WHERE id = #{medicineId}")
+    Medicine getById(Long medicineId);
 }

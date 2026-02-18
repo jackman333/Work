@@ -1,6 +1,7 @@
 package zjc.service;
 
 import zjc.dto.InventoryDeductDTO;
+import zjc.entity.Medicine;
 
 import java.util.List;
 
@@ -28,4 +29,10 @@ public interface InventoryService {
      * @return 是否充足
      */
     boolean checkStock(Long medicineId, Integer requiredQuantity);
+    /**
+     * 根据ID查询药品信息
+     * @param medicineId 药品ID
+     * @return 药品信息
+     */
+    Medicine getById(Long medicineId);
 }
