@@ -17,6 +17,7 @@ import zjc.entity.PrescriptionItem;
 import zjc.mapper.PrescriptionItemMapper;
 import zjc.mapper.PrescriptionMapper;
 import zjc.result.Result;
+
 import zjc.service.ConsultationService;
 import zjc.service.InventoryService;
 import zjc.service.PrescriptionService;
@@ -45,6 +46,7 @@ public class PrescriptionServiceImpl extends ServiceImpl<PrescriptionMapper, Pre
     private final ConsultationService consultationService;
 
 
+
     /**
      * 开具处方并扣减库存
      * 使用@Transactional保证事务一致性
@@ -56,14 +58,6 @@ public class PrescriptionServiceImpl extends ServiceImpl<PrescriptionMapper, Pre
         Long doctorId = SecurityContextUtil.getCurrentUserId();
         log.info("开始开具处方，就诊ID：{}，医生ID：{}", dto.getConsultationId(),doctorId);
         try {
-            // 1. 预占库存检查（先检查所有药品库存是否充足）
-//            for (PrescriptionDTO.PrescriptionItemDTO itemDTO : dto.getItems()) {
-//                boolean sufficient = inventoryService.checkStock(itemDTO.getMedicineId(), itemDTO.getQuantity());
-//                if (!sufficient) {
-//                    return Result.fail("药品ID：" + itemDTO.getMedicineId() + " 库存不足");
-//                }
-//            }
-
             // 2. 生成处方单号
             SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
             String dateStr = sdf.format(new Date());

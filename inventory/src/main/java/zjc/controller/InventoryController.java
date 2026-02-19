@@ -1,16 +1,25 @@
 package zjc.controller;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import zjc.dto.InventoryInboundDTO;
+import zjc.result.Result;
+import zjc.service.InventoryService;
+/*
+仓库操作
+ */
 @RestController
 @RequestMapping("/inventory")
 public class InventoryController {
+    @Autowired
+    private InventoryService inventoryService;
     /*
-    新增库存批次
+    入库
      */
-    @RequestMapping("/add")
-    public String add() {
-        return "新增库存批次";
+    @PreAuthorize("hasRole('ROLE_NURSE')")
+    @PostMapping("/inbound")
+    public Result<Long> inbound(@RequestBody InventoryInboundDTO dto) {
+        return inventoryService.inbound(dto);
     }
 }

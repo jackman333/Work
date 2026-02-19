@@ -11,6 +11,10 @@ import java.util.List;
 public interface InventoryService {
 
     /**
+     * 入库批次
+     */
+    zjc.result.Result<Long> inbound(zjc.dto.InventoryInboundDTO dto);
+    /**
      * 扣减库存（先进先出策略）
      * @param medicineId 药品ID
      * @param requiredQuantity 需要数量

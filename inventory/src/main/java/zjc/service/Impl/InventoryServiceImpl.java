@@ -9,14 +9,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import zjc.dto.InventoryDeductDTO;
+import zjc.dto.InventoryInboundDTO;
 import zjc.entity.Inventory;
 import zjc.entity.InventoryRecord;
 import zjc.entity.Medicine;
 import zjc.mapper.InventoryMapper;
 import zjc.mapper.InventoryRecordMapper;
 import zjc.service.InventoryService;
+import zjc.result.Result;
+import zjc.utils.SecurityContextUtil;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -147,5 +151,60 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
     public Medicine getById(Long medicineId) {
         Medicine medicine = inventoryMapper.getById(medicineId);
         return medicine;
+    }
+    /*
+    药品入库
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<Long> inbound(InventoryInboundDTO dto) {
+        /*
+        参数校验
+         */
+        if (dto.getQuantity() == null || dto.getQuantity() <= 0) {
+            return Result.fail("入库数量必须大于0");
+        }
+        if (dto.getMedicineId() == null) {
+            return Result.fail("药品ID不能为空");
+        }
+        if (dto.getBatchNo() == null || dto.getBatchNo().isEmpty()) {
+            return Result.fail("批次号不能为空");
+        }
+        Inventory exists = inventoryMapper.selectByMedicineAndBatch(dto.getMedicineId(), dto.getBatchNo());
+        if (exists != null) {
+            return Result.fail("该药品批次号已存在");
+        }
+
+        //插入库存主表
+        Inventory inventory = new Inventory();
+        inventory.setMedicineId(dto.getMedicineId());
+        inventory.setBatchNo(dto.getBatchNo());
+        inventory.setSupplierId(dto.getSupplierId());
+        inventory.setQuantity(dto.getQuantity());
+        inventory.setProductionDate(dto.getProductionDate());
+        inventory.setExpiryDate(dto.getExpiryDate());
+        inventory.setPurchasePrice(dto.getPurchasePrice());
+        inventory.setWarehouseLocation(dto.getWarehouseLocation());
+        inventory.setStatus("NORMAL");
+        inventory.setCreateTime(LocalDateTime.now());
+        inventory.setUpdateTime(LocalDateTime.now());
+        inventoryMapper.insert(inventory);
+
+
+        // 记录库存流水
+        InventoryRecord record = new InventoryRecord();
+        record.setRecordType("INBOUND");
+        record.setMedicineId(dto.getMedicineId());
+        record.setBatchId(inventory.getId());
+        record.setQuantity(dto.getQuantity());
+        record.setBeforeStock(0);
+        record.setAfterStock(dto.getQuantity());
+        record.setRelatedId(inventory.getId());
+        record.setRelatedType(dto.getRelatedType());
+        record.setOperatorId(SecurityContextUtil.getCurrentUserId());
+        record.setRemark(dto.getRemark());
+        record.setCreateTime(LocalDateTime.now());
+        inventoryRecordMapper.insert(record);
+        return Result.success(inventory.getId());
     }
 }
