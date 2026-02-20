@@ -8,8 +8,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import zjc.Vo.PageResult;
 import zjc.entity.DoctorSchedule;
+import zjc.entity.PetOwner;
 import zjc.entity.User;
 import zjc.mapper.UserMapper;
+import zjc.result.Result;
 import zjc.service.UserService;
 
 import java.time.LocalDateTime;
@@ -20,6 +22,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private UserMapper UserMapper;
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    /*
+    admin接口
+     */
+
     // 根据用户名查询用户
     @Override
     public User getByUsername(String username) {
@@ -34,6 +41,32 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public List<String> getPermCodesByUserId(Long userId) {
         return UserMapper.selectPermCodesByUserId(userId);
+    }
+
+    @Override
+    public Result addshedule(DoctorSchedule doctorSchedule) {
+        try {
+            //查询医生状态是否正常
+            int doctorstatus=UserMapper.selectById(doctorSchedule.getDoctorId()).getStatus();
+            if (doctorstatus==0)
+            {
+                throw new RuntimeException("医生状态异常");
+            }
+            //查询该医生在同一日期和时段是否已有排班
+            DoctorSchedule oldDoctorSchedule = UserMapper.getScheduleList(doctorSchedule);
+            if (oldDoctorSchedule != null) {
+                throw new RuntimeException("该医生在所选日期和时段已有排班，请检查后重试");
+            }
+            // 插入排班
+            doctorSchedule.setBookedCount(0);
+            doctorSchedule.setCreateTime(LocalDateTime.now());
+            doctorSchedule.setStatus(1);
+            UserMapper.addshedule(doctorSchedule);
+            return Result.success("插入排班成功");
+        }catch (Exception e)
+        {
+            throw new RuntimeException("添加排班失败: "+e.getMessage());
+        }
     }
 
     // 注册
@@ -78,6 +111,22 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
+    public PageResult<PetOwner> ownerlistPage(Integer pageNum, Integer pageSize) {
+        // 1. 设置分页参数（PageHelper插件核心）
+        PageHelper.startPage(pageNum, pageSize);
+        // 2. 查询数据（自动分页）
+        List<PetOwner> PetOwnerList = UserMapper.selectPetOwnerPageList();
+        // 3. 封装分页信息
+        PageInfo<PetOwner> pageInfo = new PageInfo<>(PetOwnerList);
+        // 4. 构造分页结果返回
+        return new PageResult<>(
+                pageInfo.getTotal(), // 总条数
+                pageInfo.getPages(), // 总页数
+                pageInfo.getList()   // 当前页数据
+        );
+    }
+
+    @Override
     public PageResult<User> listPage(Integer pageNum, Integer pageSize) {
         // 1. 设置分页参数（PageHelper插件核心）
         PageHelper.startPage(pageNum, pageSize);
@@ -109,20 +158,5 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         // 调用Mapper逻辑删除，返回受影响行数>0则成功
         return UserMapper.deleteById(id) > 0;
-    }
-
-    @Override
-    public void addshedule(DoctorSchedule doctorSchedule) {
-        //查询医生状态是否正常
-        int doctorstatus=UserMapper.selectById(doctorSchedule.getDoctorId()).getStatus();
-        if (doctorstatus==0)
-        {
-            throw new RuntimeException("医生状态异常");
-        }
-        // 插入排班
-        doctorSchedule.setBookedCount(0);
-        doctorSchedule.setCreateTime(LocalDateTime.now());
-        doctorSchedule.setStatus(1);
-        UserMapper.addshedule(doctorSchedule);
     }
 }

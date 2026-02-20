@@ -17,6 +17,7 @@ public class PetController {
     @Autowired
     private PetService petService;
     // 根据ID查询宠物
+    @PreAuthorize("hasRole('ROLE_OWNER')")
     @GetMapping("/{id}")
     public Result<PetVO> getPetById(@PathVariable Long id) {
         PetVO petVO = petService.getPetById(id);
@@ -32,6 +33,7 @@ public class PetController {
     }
 
     // 删除宠物
+    @PreAuthorize("hasRole('ROLE_OWNER')")
     @DeleteMapping("/{id}")
     public Result<Boolean> removePetById(@PathVariable Long id) {
         boolean success = petService.removePetById(id);

@@ -11,6 +11,7 @@ import zjc.Service.PetOwnerService;
 import zjc.Vo.PageResult;
 import zjc.entity.Pet;
 import zjc.entity.PetOwner;
+import zjc.result.Result;
 import zjc.utils.SecurityContextUtil;
 
 import java.util.List;
@@ -69,5 +70,4 @@ public class PetOwnerServiceImpl implements PetOwnerService {
         // 调用Mapper修改，受影响行数>0则成功
         return ownerMapper.updateById(petOwner) > 0;
     }
-
 }

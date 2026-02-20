@@ -103,17 +103,6 @@ public class AuthController {
             return Result.fail("密码错误");
         }
 
-        // 提取角色和权限
-//        List<String> roles = new ArrayList<>();
-//        List<String> permissions = new ArrayList<>();
-//        user.getAuthorities().forEach(auth -> {
-//            String authStr = auth.getAuthority();
-//            if (authStr.startsWith("ROLE_")) {
-//                roles.add(authStr.substring(5));
-//            } else {
-//                permissions.add(authStr);
-//            }
-//        });
         //完整存储用户角色和权限
         List<String> roles = new ArrayList<>();
         List<String> permissions = new ArrayList<>();
@@ -130,13 +119,6 @@ public class AuthController {
         String token = jwtUtil.createUserToken(user1.getId(), user1.getUsername(), roles, permissions);
         return Result.success(token);
     }
-
-    // 员工注册
-//    @PostMapping("/user/register")
-//    public Result<Void> userregister(@RequestBody RegisterDto dto) {
-//        userService.insert(dto);
-//        return Result.success();
-//    }
     // 主人登录
     @PostMapping("/owner/login")
     public Result<String> ownerLogin(@RequestBody PetOwnerDto dto) {

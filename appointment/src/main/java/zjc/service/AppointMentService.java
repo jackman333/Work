@@ -17,7 +17,7 @@ public interface AppointMentService {
 
     Result GetMyAppointments(Integer pageNum, Integer pageSize);
 
-    Result cancelAppointment(Appointment  appointment);
+    Result cancelAppointment(Long appointmentId);
 
     Result confineAppointment(String appointmentNo);
 }

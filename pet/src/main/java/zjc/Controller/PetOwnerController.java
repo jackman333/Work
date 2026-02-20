@@ -46,8 +46,8 @@ public class PetOwnerController {
     @PostMapping("/vaccine")
     @PreAuthorize("hasRole('ROLE_OWNER')")
     public Result<Boolean> addVaccineRecord(@RequestBody PetVaccineRecord petVaccineRecord) {
-        boolean success = petService.addVaccine(petVaccineRecord);
-        return success ? Result.success(true) : Result.fail("宠物疫苗记录添加失败");
+        Result success = petService.addVaccine(petVaccineRecord);
+        return success;
     }
 
     /*
@@ -81,9 +81,9 @@ public class PetOwnerController {
         }
         return Result.success(petOwner);
     }
-    /**
+     /**
      * 分页查询宠物列表
-     * GET请求：/pet-owner/page?pageNum=1&pageSize=10
+     * GET请求：/pet-owner/page
      */
     @PreAuthorize("hasRole('ROLE_OWNER')")
     @GetMapping("/page")
@@ -95,11 +95,9 @@ public class PetOwnerController {
         return Result.success(pageResult);
     }
 
-    /**
-     * 修改宠物主人信息
-     * PUT请求：/pet-owner
-     * 请求体：JSON格式的PetOwner对象（id必填）
-     */
+  /*
+  修改宠物主人信息
+   */
     @PreAuthorize("hasRole('ROLE_OWNER')")
     @PutMapping
     public Result<Void> update(@RequestBody PetOwner petOwner) {
@@ -109,6 +107,4 @@ public class PetOwnerController {
         }
         return Result.fail("修改失败，请检查ID是否存在");
     }
-
-    //todo 查看宠物病例、查看处方、查看收费
 }

@@ -64,9 +64,9 @@ public class AppointMentController {
     }
     //取消预约
     @PreAuthorize("hasRole('ROLE_OWNER')")
-    @PutMapping("owner/cancel")
-    public Result<Void> CancelAppointment(@RequestBody Appointment appointment) {
-        Result result=appointMentService.cancelAppointment(appointment);
+    @PutMapping("owner/cancel/{id}")
+    public Result<Void> CancelAppointment(@PathVariable Long id) {
+        Result result=appointMentService.cancelAppointment(id);
         return result;
     }
 
@@ -95,10 +95,10 @@ public class AppointMentController {
 
     //取消预约
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
-    @PutMapping("doctor/cancel")
-    public Result<Void> CancelDoctorAppointment(@RequestBody Appointment  appointment) {
+    @PutMapping("doctor/cancel/{id}")
+    public Result<Void> CancelDoctorAppointment(@PathVariable Long id) {
         //复用主人的取消逻辑
-        Result result=appointMentService.cancelAppointment(appointment);
+        Result result=appointMentService.cancelAppointment(id);
         return result;
     }
 }

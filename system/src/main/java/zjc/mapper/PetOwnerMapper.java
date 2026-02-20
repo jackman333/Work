@@ -28,6 +28,6 @@ public interface PetOwnerMapper extends BaseMapper<PetOwner> {
     @Insert("insert into Pet_Owner(username, password, real_name, phone, email, avatar, address, emergency_contact, emergency_phone,member_level,status,last_login_time,register_time,create_time,update_time,is_deleted) values(#{username}, #{password}, #{realName}, #{phone}, #{email}, #{avatar}, #{address}, #{emergencyContact}, #{emergencyPhone},#{memberlevel},#{status},#{lastLoginTime},#{registerTime},#{createTime},#{updateTime},#{is_deleted})")
     void save(PetOwner petOwner);
     // 添加默认角色
-    @Select("insert into sys_user_role(user_id, role_id) values(#{userId}, #{roleId})")
+    @Insert("insert into sys_user_role(user_id, role_id) values(#{userId}, #{roleId})")
     void AddRole(Long userId, int roleId);
 }

@@ -3,6 +3,7 @@ package zjc.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.*;
 import zjc.entity.DoctorSchedule;
+import zjc.entity.PetOwner;
 import zjc.entity.User;
 
 import java.util.List;
@@ -82,4 +83,8 @@ public interface UserMapper extends BaseMapper<User> {
      */
     @Insert("insert into doctor_schedule(doctor_id, schedule_date, time_slot, max_appointments, booked_count,status,create_time) values(#{doctorId}, #{scheduleDate}, #{timeSlot}, #{maxAppointments}, #{bookedCount},#{status},#{createTime})")
     void addshedule(DoctorSchedule doctorSchedule);
+
+    DoctorSchedule getScheduleList(DoctorSchedule doctorSchedule);
+
+    List<PetOwner> selectPetOwnerPageList();
 }

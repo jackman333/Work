@@ -7,7 +7,6 @@ import zjc.dto.ConsultationDto;
 import zjc.dto.CreateTestSheetDto;
 import zjc.dto.PrescriptionDTO;
 import zjc.entity.Consultation;
-import zjc.entity.InspectionTestSheet;
 import zjc.entity.MedicalRecord;
 import zjc.result.Result;
 import zjc.service.ConsultationService;
@@ -58,7 +57,7 @@ public class TreatmentController {
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @PostMapping("/firsttreat")
     public Result startTreat(@RequestBody Consultation  consultation){
-        Result result=consultationService.Treat(consultation);
+        Result result=consultationService.treat(consultation);
         return result;
     }
 

@@ -3,7 +3,9 @@ package zjc.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import zjc.Vo.PageResult;
 import zjc.entity.DoctorSchedule;
+import zjc.entity.PetOwner;
 import zjc.entity.User;
+import zjc.result.Result;
 
 import java.util.List;
 
@@ -49,5 +51,7 @@ public interface UserService extends IService<User> {
     /*
     添加排班
      */
-    void addshedule(DoctorSchedule doctorSchedule);
+    Result addshedule(DoctorSchedule doctorSchedule);
+
+    PageResult<PetOwner> ownerlistPage(Integer pageNum, Integer pageSize);
 }

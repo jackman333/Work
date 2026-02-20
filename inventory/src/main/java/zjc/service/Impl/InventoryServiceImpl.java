@@ -17,6 +17,7 @@ import zjc.mapper.InventoryMapper;
 import zjc.mapper.InventoryRecordMapper;
 import zjc.service.InventoryService;
 import zjc.result.Result;
+import zjc.utils.OrderNoGenerator;
 import zjc.utils.SecurityContextUtil;
 
 import java.math.BigDecimal;
@@ -37,22 +38,10 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
 
     private final InventoryRecordMapper inventoryRecordMapper;
     private final InventoryMapper inventoryMapper;
-    private final RedissonClient redissonClient;
-
-    /**
-     * 检查库存是否充足
-     */
-    @Override
-    public boolean checkStock(Long medicineId, Integer requiredQuantity) {
-        // 查询所有可用批次的总库存
-        List<Inventory> batches = inventoryMapper.selectAvailableBatches(medicineId);
-        int totalStock = batches.stream().mapToInt(Inventory::getQuantity).sum();
-        return totalStock >= requiredQuantity;
-    }
 
     /**
      * 扣减库存（先进先出策略）
-     * REQUIRES_NEW：独立事务，确保库存扣减记录不丢失
+     *
      */
     @Override
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
@@ -61,28 +50,18 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
                                                     Long operatorId) {
         List<InventoryDeductDTO> result = new ArrayList<>();
         int remainingQuantity = requiredQuantity;
-
-        // 1. 定义分布式锁key：精准锁定单个药品
-        String lockKey = "inventory:deduct:medicine_" + medicineId;
-        RLock lock = redissonClient.getLock(lockKey);
-
-        try {
-            // 2. 获取锁：等待10秒，持有锁30秒（可根据业务调整）
-            boolean locked = lock.tryLock(10, 30, TimeUnit.SECONDS);
-            if (!locked) {
-                throw new RuntimeException("当前扣减库存的请求过多，请稍后重试");
-            }
-
-            // 3. 加锁后执行库存扣减逻辑（先进先出）
-            // 【核心】此处必须重新检查库存（因为获取锁前的检查可能已失效）
-            // 1. 查询可用库存批次（按先进先出排序，并锁定行）
+            /*
+            执行库存扣减逻辑（按先进先出排序，并通过行锁防止并发问题）
+             */
+            //
+            // 查询可用库存批次----重新检查库存
             List<Inventory> batches = inventoryMapper.selectAvailableBatches(medicineId);
 
             if (batches.isEmpty()) {
                 throw new RuntimeException("药品ID：" + medicineId + " 无可用库存");
             }
 
-            // 2. 按批次扣减库存
+            // 按批次扣减库存
             for (Inventory batch : batches) {
                 if (remainingQuantity <= 0) break;
 
@@ -110,7 +89,7 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
 
                 result.add(deductDTO);
 
-                // 3. 记录库存流水
+                // 记录库存流水
                 InventoryRecord record = new InventoryRecord();
                 record.setRecordType("OUTBOUND");
                 record.setMedicineId(medicineId);
@@ -136,15 +115,6 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
             }
 
             return result;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("获取库存锁失败", e);
-        } finally {
-            // 5. 释放锁（必须在finally中，防止死锁）
-            if (lock.isHeldByCurrentThread()) {
-                lock.unlock();
-            }
-        }
     }
 
     @Override
@@ -174,11 +144,12 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
         if (exists != null) {
             return Result.fail("该药品批次号已存在");
         }
-
+        //生成批次号
+        String batchNo = OrderNoGenerator.generate("BNV");
         //插入库存主表
         Inventory inventory = new Inventory();
         inventory.setMedicineId(dto.getMedicineId());
-        inventory.setBatchNo(dto.getBatchNo());
+        inventory.setBatchNo(batchNo);
         inventory.setSupplierId(dto.getSupplierId());
         inventory.setQuantity(dto.getQuantity());
         inventory.setProductionDate(dto.getProductionDate());

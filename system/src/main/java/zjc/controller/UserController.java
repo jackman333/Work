@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import zjc.Vo.PageResult;
+import zjc.entity.PetOwner;
 import zjc.service.UserService;
 import zjc.entity.DoctorSchedule;
 import zjc.entity.User;
@@ -42,7 +43,19 @@ public class UserController {
         return Result.success(user);
     }
 
-    //todo 分页查询宠物主人列表
+    /*
+     * 分页查询宠物主人列表
+     */
+    @PreAuthorize("hasAuthority('sys:info:list')")
+    @GetMapping("/list")
+    public Result<PageResult<PetOwner>> ownerlistPage(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize
+             )
+    {
+        PageResult<PetOwner> pageResult = userService.ownerlistPage(pageNum, pageSize);
+        return Result.success(pageResult);
+    }
 
 
     //分页查询用户列表
@@ -106,9 +119,9 @@ public class UserController {
     //新增排班医生
     @PreAuthorize("hasAuthority('sys:info:add')")
     @PostMapping("addshedule")
-    public Result<User> AddShedule(@RequestBody DoctorSchedule doctorSchedule) {
-        userService.addshedule(doctorSchedule);
-        return Result.success();
+    public Result AddShedule(@RequestBody DoctorSchedule doctorSchedule) {
+        return userService.addshedule(doctorSchedule);
     }
+
 
 }

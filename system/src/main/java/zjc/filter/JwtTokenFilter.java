@@ -27,11 +27,6 @@ import java.util.List;
 public class JwtTokenFilter extends OncePerRequestFilter {
     @Autowired
     private JwtUtil jwtUtil;
-//    @Autowired
-//    private UserDetailsService userDetailsService;
-//    @Autowired
-//    private OwnerUserDetailsServiceImpl ownerService;
-
     @Data
     @AllArgsConstructor
     public static class UserAuthDetails {
@@ -40,22 +35,6 @@ public class JwtTokenFilter extends OncePerRequestFilter {
     }
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-//        // 1. 从请求头获取token
-//        String token = jwtUtil.getTokenFromRequest(request);
-//        // 2. token有效 且 未认证
-//        if (token != null && jwtUtil.isTokenValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
-//            // 3. 从token获取用户名，查用户信息
-//            String username = jwtUtil.getUsernameFromToken(token);
-//            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-//            // 4. 封装认证对象，存入SecurityContext（SpringSecurity全局上下文）
-//            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-//                    userDetails, null, userDetails.getAuthorities()
-//            );
-//            SecurityContextHolder.getContext().setAuthentication(authToken);
-//        }
-//        // 5. 继续执行过滤器链
-//        filterChain.doFilter(request, response);
-
 
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
@@ -101,7 +80,6 @@ public class JwtTokenFilter extends OncePerRequestFilter {
             }
             else {
                 log.error("token无效");
-                throw new RuntimeException("token无效");
             }
         }
         filterChain.doFilter(request, response);

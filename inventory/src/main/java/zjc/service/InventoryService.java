@@ -27,13 +27,6 @@ public interface InventoryService {
                                              Long relatedId, String relatedType, Long operatorId);
 
     /**
-     * 检查库存是否充足
-     * @param medicineId 药品ID
-     * @param requiredQuantity 需要数量
-     * @return 是否充足
-     */
-    boolean checkStock(Long medicineId, Integer requiredQuantity);
-    /**
      * 根据ID查询药品信息
      * @param medicineId 药品ID
      * @return 药品信息

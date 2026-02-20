@@ -21,49 +21,6 @@ import zjc.filter.JwtTokenFilter;
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
-//    @Autowired
-//    private JwtTokenFilter jwtTokenFilter;
-//    @Autowired
-//    private UserDetailsService userDetailsService;
-//    @Autowired
-//    private PasswordEncoder passwordEncoder;
-//
-//     认证提供者：关联用户服务和密码加密器（必需）
-//    @Bean
-//    public DaoAuthenticationProvider authenticationProvider() {
-//        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-//        provider.setUserDetailsService(userDetailsService);
-//        provider.setPasswordEncoder(passwordEncoder);
-//        return provider;
-//    }
-//
-//    // 认证管理器：用于自定义登录接口（必需）
-//    @Bean
-//    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-//        return config.getAuthenticationManager();
-//    }
-//
-//    // 核心过滤器链配置
-//    @Bean
-//    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-//        http
-//                // 1. 关闭CSRF（前后端分离必关）
-//                .csrf(csrf -> csrf.disable())
-//                // 2. 无状态会话（JWT认证核心，不存储会话）
-//                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//                // 3. 接口授权规则：注册、登录接口匿名访问，其余均需认证
-//                .authorizeHttpRequests(auth -> auth
-//                        .requestMatchers("/auth/login").permitAll() // 登录接口免认证
-//                        .requestMatchers("/auth/register").permitAll()
-//                        .anyRequest().authenticated() // 所有其他接口需登录
-//                )
-//                // 4. 将JWT过滤器添加到Security过滤器链（用户名密码过滤器之前）
-//                .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
-//                // 5. 关联认证提供者
-//                .authenticationProvider(authenticationProvider());
-//
-//        return http.build();
-//    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -95,7 +52,8 @@ public class SecurityConfig {
                         // 员工接口需要具体权限
                         .requestMatchers("/user/**").authenticated()
                         // 主人接口只需要ROLE_OWNER
-                        .requestMatchers("/owner/**").hasRole("OWNER")
+                        .requestMatchers("/owner/**").hasRole("ROLE_OWNER")
+                        .requestMatchers("/petowner/**").hasRole("ROLE_OWNER")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

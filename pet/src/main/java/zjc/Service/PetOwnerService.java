@@ -3,6 +3,7 @@ package zjc.Service;
 import zjc.Vo.PageResult;
 import zjc.entity.Pet;
 import zjc.entity.PetOwner;
+import zjc.result.Result;
 
 /**
  * 宠物主人业务逻辑层接口
@@ -26,5 +27,4 @@ public interface PetOwnerService {
      * 修改宠物主人信息
      */
     boolean update(PetOwner petOwner);
-
 }

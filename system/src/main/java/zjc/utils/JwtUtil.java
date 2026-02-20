@@ -56,7 +56,7 @@ public class JwtUtil {
 
 
 
-    // 员工：存id+角色列表+权限列表
+    // 员工：存id+类型+角色列表+权限列表
     public String createUserToken(Long id, String username, List<String> roles, List<String> permissions) {
         Date expirationDate = new Date(System.currentTimeMillis() + expire);
         return Jwts.builder()
@@ -65,19 +65,19 @@ public class JwtUtil {
                 .claim("type", "STAFF")
                 .claim("roles", String.join(",", roles))
                 .claim("permissions", String.join(",", permissions))
-                .setExpiration(expirationDate)
+                .expiration(expirationDate)
                 .signWith(Keys.hmacShaKeyFor(secret.getBytes()))
                 .compact();
     }
 
-    // 主人：只存id
+    // 主人：存储id和类型
     public String createOwnerToken(Long id, String username) {
         Date expirationDate = new Date(System.currentTimeMillis() + expire);
         return Jwts.builder()
                 .subject(username)
                 .claim("userid", id)
                 .claim("type", "OWNER")
-                .setExpiration(expirationDate)
+                .expiration(expirationDate)
                 .signWith(Keys.hmacShaKeyFor(secret.getBytes()))
                 .compact();
     }

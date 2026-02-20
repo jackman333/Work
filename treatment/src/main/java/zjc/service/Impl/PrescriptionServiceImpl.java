@@ -21,6 +21,7 @@ import zjc.result.Result;
 import zjc.service.ConsultationService;
 import zjc.service.InventoryService;
 import zjc.service.PrescriptionService;
+import zjc.utils.OrderNoGenerator;
 import zjc.utils.SecurityContextUtil;
 
 import java.math.BigDecimal;
@@ -59,11 +60,7 @@ public class PrescriptionServiceImpl extends ServiceImpl<PrescriptionMapper, Pre
         log.info("开始开具处方，就诊ID：{}，医生ID：{}", dto.getConsultationId(),doctorId);
         try {
             // 2. 生成处方单号
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-            String dateStr = sdf.format(new Date());
-            String randomNum = String.format("%03d", new Random().nextInt(999));
-            String prescriptionNo = "P" + dateStr + randomNum;
-
+            String prescriptionNo =OrderNoGenerator.generate("P");
             // 3. 创建处方主表
             Prescription prescription = new Prescription();
             prescription.setPrescriptionNo(prescriptionNo);
@@ -85,7 +82,6 @@ public class PrescriptionServiceImpl extends ServiceImpl<PrescriptionMapper, Pre
             int sortOrder = 0;
 
             for (PrescriptionDTO.PrescriptionItemDTO itemDTO : dto.getItems()) {
-                // 4.1 扣减库存（先进先出）
                 List<InventoryDeductDTO> deductList = inventoryService.deductInventory(
                         itemDTO.getMedicineId(),
                         itemDTO.getQuantity(),
@@ -93,6 +89,13 @@ public class PrescriptionServiceImpl extends ServiceImpl<PrescriptionMapper, Pre
                         "PRESCRIPTION",
                         consultation.getDoctorId()
                 );
+//                List<InventoryDeductDTO> deductList = inventoryLock.InventoryLock(
+//                        itemDTO.getMedicineId(),
+//                        itemDTO.getQuantity(),
+//                        prescription.getId(),
+//                        "PRESCRIPTION",
+//                        consultation.getDoctorId()
+//                );
 
                 if (CollectionUtils.isEmpty(deductList)) {
                     throw new RuntimeException("药品库存扣减失败，药品ID：" + itemDTO.getMedicineId());
