@@ -150,6 +150,10 @@ public class AppointMentServiceImpl implements AppointMentService {
         try {
             Appointment appointment=AppointmentMapper.selectById(appointmentid);
             //预约状态检测
+            if (appointment==null)
+            {
+                throw new RuntimeException("预约不存在");
+            }
             if (!appointment.getStatus().equals(AppointmentStatus.PENDING)&&!appointment.getStatus().equals(AppointmentStatus.CONFIRMED))
             {
                 throw new RuntimeException("预约无法取消");
@@ -191,6 +195,10 @@ public class AppointMentServiceImpl implements AppointMentService {
     public Result confineAppointment(String appointmentNo) {
         try {
             AppointmentStatus status=AppointmentMapper.selectappointmentstatus(appointmentNo);
+            if (status==null)
+            {
+                throw new RuntimeException("预约不存在");
+            }
             if (status.equals(AppointmentStatus.CANCELLED)){
                 throw new RuntimeException("预约已取消");
             }
@@ -215,7 +223,12 @@ public class AppointMentServiceImpl implements AppointMentService {
     @Transactional
     public void expireTask() {
         LocalDate today = LocalDate.now();
-        int nowOrder = getCurrentOrder();  // MORNING=1, AFTERNOON=2, EVENING=3
+        int nowOrder = getCurrentOrder();
+        // 返回值含义：当前已过去的时段阈值
+        // 2 = 上午已结束（当前是下午或更晚）
+        // 3 = 下午已结束（当前是晚上或更晚）
+        // 4 = 晚上已结束（当前是第二天凌晨）
+
 
         // 查询并批量更新
         List<Appointment> list = AppointmentMapper.findExpiredAppointments(today, nowOrder);

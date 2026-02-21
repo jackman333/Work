@@ -47,8 +47,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public Result addshedule(DoctorSchedule doctorSchedule) {
         try {
             //查询医生状态是否正常
-            int doctorstatus=UserMapper.selectById(doctorSchedule.getDoctorId()).getStatus();
-            if (doctorstatus==0)
+            User doctor = UserMapper.selectById(doctorSchedule.getDoctorId());
+            if (doctor == null) {
+                throw new RuntimeException("医生不存在");
+            }
+            if (doctor.getStatus()==0)
             {
                 throw new RuntimeException("医生状态异常");
             }

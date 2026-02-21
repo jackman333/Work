@@ -22,14 +22,10 @@ public class PetOwnerServiceImpl implements PetOwnerService {
     private OwnerMapper ownerMapper;
 
     /*
-    根据ID查询单条宠物主人信息
+    根据ID查询宠物主人信息
      */
     @Override
     public PetOwner getById(Long id) {
-        // 参数校验
-        if (id == null || id <= 0) {
-            return null;
-        }
         return ownerMapper.selectById(id);
     }
     /*
@@ -63,10 +59,6 @@ public class PetOwnerServiceImpl implements PetOwnerService {
      */
     @Override
     public boolean update(PetOwner petOwner) {
-        // 参数校验：ID为必填
-        if (petOwner == null || petOwner.getId() == null) {
-            return false;
-        }
         // 调用Mapper修改，受影响行数>0则成功
         return ownerMapper.updateById(petOwner) > 0;
     }

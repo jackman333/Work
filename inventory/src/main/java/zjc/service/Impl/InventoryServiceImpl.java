@@ -69,7 +69,11 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
                 int deductQty = Math.min(remainingQuantity, batch.getQuantity());
 
                 //扣减库存
-                inventoryMapper.deductStock(batch.getId(), deductQty);
+                int updatedRows =inventoryMapper.deductStock(batch.getId(), deductQty);
+                if (updatedRows != 1)
+                {
+                    throw new RuntimeException("库存扣减失败，请稍后重试");
+                }
 
                 // 计算金额
                 BigDecimal unitPrice = batch.getPurchasePrice() != null ?
@@ -140,12 +144,13 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
         if (dto.getBatchNo() == null || dto.getBatchNo().isEmpty()) {
             return Result.fail("批次号不能为空");
         }
-        Inventory exists = inventoryMapper.selectByMedicineAndBatch(dto.getMedicineId(), dto.getBatchNo());
+        //生成批次号
+        String batchNo = OrderNoGenerator.generate("BNV");
+
+        Inventory exists = inventoryMapper.selectByMedicineAndBatch(dto.getMedicineId(),batchNo);
         if (exists != null) {
             return Result.fail("该药品批次号已存在");
         }
-        //生成批次号
-        String batchNo = OrderNoGenerator.generate("BNV");
         //插入库存主表
         Inventory inventory = new Inventory();
         inventory.setMedicineId(dto.getMedicineId());

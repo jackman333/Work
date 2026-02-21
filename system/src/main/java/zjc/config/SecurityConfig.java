@@ -52,8 +52,8 @@ public class SecurityConfig {
                         // 员工接口需要具体权限
                         .requestMatchers("/user/**").authenticated()
                         // 主人接口只需要ROLE_OWNER
-                        .requestMatchers("/owner/**").hasRole("ROLE_OWNER")
-                        .requestMatchers("/petowner/**").hasRole("ROLE_OWNER")
+                        .requestMatchers("/owner/**").hasAuthority("ROLE_OWNER")
+                        .requestMatchers("/petowner/**").hasAuthority("ROLE_OWNER")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

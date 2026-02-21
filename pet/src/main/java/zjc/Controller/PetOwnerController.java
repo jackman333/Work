@@ -68,7 +68,7 @@ public class PetOwnerController {
         return Result.success(petVaccineRecords);
     }
     /**
-     * 根据ID查询单条宠物主人信息
+     * 根据ID查询宠物主人信息
      * GET请求：/pet-owner/{id}
      */
     @PreAuthorize("hasRole('ROLE_OWNER')")

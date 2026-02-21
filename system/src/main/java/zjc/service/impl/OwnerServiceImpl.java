@@ -50,6 +50,12 @@ public class OwnerServiceImpl extends ServiceImpl<UserMapper, User> implements O
     @Override
     public void register(PetOwnerDto petOwnerDto)
     {
+        //用户名重复校验
+        PetOwner petOwner0 = petOwnerMapper.selectByUsername(petOwnerDto.getUsername());
+        if (petOwner0 != null)
+        {
+            throw new RuntimeException("用户名已存在");
+        }
         PetOwner petOwner = new PetOwner();
         BeanUtils.copyProperties(petOwnerDto, petOwner);
         petOwner.setPassword(passwordEncoder.encode(petOwnerDto.getPassword()));

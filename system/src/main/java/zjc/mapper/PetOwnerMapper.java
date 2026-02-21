@@ -30,4 +30,6 @@ public interface PetOwnerMapper extends BaseMapper<PetOwner> {
     // 添加默认角色
     @Insert("insert into sys_user_role(user_id, role_id) values(#{userId}, #{roleId})")
     void AddRole(Long userId, int roleId);
+    @Update("update Pet_Owner set member_level=#{memberlevel}")
+    void updatebyid(Long ownerId,String memberlevel);
 }

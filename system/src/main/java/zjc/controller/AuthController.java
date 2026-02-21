@@ -116,18 +116,25 @@ public class AuthController {
         });
 
         User user1 = userService.getByUsername(dto.getUsername());
+        if (user1 == null)
+        {
+            return Result.fail("用户不存在");
+        }
         String token = jwtUtil.createUserToken(user1.getId(), user1.getUsername(), roles, permissions);
         return Result.success(token);
     }
     // 主人登录
     @PostMapping("/owner/login")
     public Result<String> ownerLogin(@RequestBody PetOwnerDto dto) {
-        UserDetails user = ownerUserDetailsService.loadUserByUsername(dto.getUsername());
-        if (!encoder.matches(dto.getPassword(), user.getPassword())) {
+        UserDetails ownerdetails = ownerUserDetailsService.loadUserByUsername(dto.getUsername());
+        if (!encoder.matches(dto.getPassword(), ownerdetails.getPassword())) {
             return Result.fail("密码错误");
         }
-
         PetOwner owner = ownerService.getByUsername(dto.getUsername());
+        if (owner == null)
+        {
+            return Result.fail("用户不存在");
+        }
         String token = jwtUtil.createOwnerToken(owner.getId(), owner.getUsername());
         return Result.success(token);
     }
