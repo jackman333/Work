@@ -70,4 +70,9 @@ public class OwnerServiceImpl extends ServiceImpl<UserMapper, User> implements O
         //添加角色
         petOwnerMapper.AddRole(petOwner.getId(), 3);
     }
+
+    @Override
+    public void update(PetOwner owner) {
+        petOwnerMapper.updateById(owner);
+    }
 }

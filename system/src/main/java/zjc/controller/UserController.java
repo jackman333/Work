@@ -46,7 +46,7 @@ public class UserController {
     /*
      * 分页查询宠物主人列表
      */
-    @PreAuthorize("hasAuthority('sys:info:list')")
+    @PreAuthorize("hasAuthority('sys:role:list')")
     @GetMapping("/list")
     public Result<PageResult<PetOwner>> ownerlistPage(
             @RequestParam(defaultValue = "1") Integer pageNum,

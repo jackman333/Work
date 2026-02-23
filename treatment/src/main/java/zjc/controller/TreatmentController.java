@@ -40,13 +40,13 @@ public class TreatmentController {
         Result result=consultationService.add(consultationDto);
         return result;
     }
-    //无预约 todo
-//    @PreAuthorize("hasRole('ROLE_NURSE')")
-//    @PostMapping("/noap/add")
-//    public Result noapadd(@RequestBody ConsultationDto  consultationDto){
-//        Result result=consultationService.addnoap(consultationDto);
-//        return result;
-//    }
+    //无预约
+    @PreAuthorize("hasRole('ROLE_NURSE')")
+    @PostMapping("/noap/add")
+    public Result noapadd(@RequestBody ConsultationDto  consultationDto){
+        Result result=consultationService.addnoap(consultationDto);
+        return result;
+    }
 
 
 

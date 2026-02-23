@@ -17,7 +17,7 @@ public class PetOwner {
     private String address;
     private String emergencyContact;
     private String emergencyPhone;
-    private String memberlevel;
+    private String member_level;
     private int status;
     private LocalDateTime lastLoginTime;
     private LocalDateTime registerTime;
@@ -35,7 +35,7 @@ public class PetOwner {
         this.address = address;
         this.emergencyContact = emergencyContact;
         this.emergencyPhone = emergencyPhone;
-        this.memberlevel = memberlevel;
+        this.member_level = memberlevel;
         this.status = status;
         this.lastLoginTime = lastLoginTime;
         this.registerTime = registerTime;
@@ -131,11 +131,11 @@ public class PetOwner {
     }
 
     public String getMemberlevel() {
-        return memberlevel;
+        return member_level;
     }
 
     public void setMemberlevel(String memberlevel) {
-        this.memberlevel = memberlevel;
+        this.member_level = memberlevel;
     }
 
     public int getStatus() {

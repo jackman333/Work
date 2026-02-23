@@ -20,6 +20,31 @@ public class ConsultationDto {
     private String appointmentNo;
 
     /**
+     * 宠物ID（无预约时必填）
+     */
+    private Long petId;
+
+    /**
+     * 主人ID（无预约时必填）
+     */
+    private Long ownerId;
+
+    /**
+     * 医生ID（无预约时必填）
+     */
+    private Long doctorId;
+
+    /**
+     * 排班ID（无预约时必填）
+     */
+    private Long scheduleId;
+
+    /**
+     * 症状描述（无预约时必填）
+     */
+    private String symptomDesc;
+
+    /**
      * 当日体重(kg)
      */
     private BigDecimal weight;

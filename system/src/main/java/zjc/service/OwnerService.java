@@ -16,4 +16,6 @@ public interface OwnerService {
     List<String> getPermCodesByUserId(Long userId);
 
     void  register(PetOwnerDto petOwnerDto);
+
+    void update(PetOwner owner);
 }

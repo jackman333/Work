@@ -98,8 +98,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setStatus(1);
         user.setCreateTime(LocalDateTime.now());
         user.setIs_deleted(0);
-
-
         //保存用户
         UserMapper.save(user);
     }
