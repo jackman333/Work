@@ -17,5 +17,7 @@ public interface OwnerService {
 
     void  register(PetOwnerDto petOwnerDto);
 
-    void update(PetOwner owner);
+    void updatelastLoginTime(PetOwner owner);
+
+//    void update(PetOwner petOwner);
 }

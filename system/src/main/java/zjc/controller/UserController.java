@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import zjc.Vo.PageResult;
+import zjc.annotation.Log;
 import zjc.entity.PetOwner;
 import zjc.service.UserService;
 import zjc.entity.DoctorSchedule;
@@ -25,6 +26,7 @@ public class UserController {
      */
 
     //新增员工
+    @Log(operation = "新增员工")
     @PreAuthorize("hasAuthority('sys:user:add')")
     @PostMapping("add")
     public Result<User> add(@RequestBody User user) {
@@ -71,6 +73,7 @@ public class UserController {
 
     //修改用户信息(公用接口)
 
+    @Log(operation = "修改用户信息")
     @PreAuthorize("hasAuthority('sys:info:update')")
     @PutMapping("/update")
     public Result<Void> update(@RequestBody User user) {
@@ -85,6 +88,7 @@ public class UserController {
      * 删除用户（逻辑删除）
      * DELETE请求：/user/{id}
      */
+    @Log(operation = "删除用户")
     @PreAuthorize("hasAuthority('sys:user:delete')")
     @DeleteMapping("/delete/{id}")
     public Result<Void> removeById(@PathVariable("id") Long id) {
@@ -117,6 +121,7 @@ public class UserController {
      */
 
     //新增排班医生
+    @Log(operation = "新增医生排班")
     @PreAuthorize("hasAuthority('sys:info:add')")
     @PostMapping("addshedule")
     public Result AddShedule(@RequestBody DoctorSchedule doctorSchedule) {

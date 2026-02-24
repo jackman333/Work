@@ -11,6 +11,7 @@ import zjc.mapper.UserMapper;
 import zjc.service.OwnerService;
 import zjc.entity.PetOwner;
 import zjc.entity.User;
+import zjc.utils.SecurityContextUtil;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -71,8 +72,12 @@ public class OwnerServiceImpl extends ServiceImpl<UserMapper, User> implements O
         petOwnerMapper.AddRole(petOwner.getId(), 3);
     }
 
+    /*
+  修改宠物主人登录时间
+   */
     @Override
-    public void update(PetOwner owner) {
-        petOwnerMapper.updateById(owner);
+    public void updatelastLoginTime(PetOwner petOwner) {
+        petOwner.setLastLoginTime(LocalDateTime.now());
+        petOwnerMapper.updateById(petOwner);
     }
 }

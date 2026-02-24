@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import zjc.Dto.LoginDto;
+import zjc.annotation.Log;
 import zjc.service.OwnerService;
 import zjc.service.OwnerUserDetailsService;
 import zjc.service.UserService;
@@ -30,62 +31,6 @@ import java.util.*;
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
-//    @Autowired
-//    private AuthenticationManager authenticationManager;
-//    @Autowired
-//    private JwtUtil jwtUtil;
-//    @Autowired
-//    private UserService userService;
-//    /*
-//    注册接口
-//     */
-//    @PostMapping("/register")
-//    public Result<Map<String, String>> register(@RequestBody RegisterVo registerVo) {
-//        //简单校验
-//        if (!StringUtils.hasText(registerVo.getUsername()) || !StringUtils.hasText(registerVo.getPassword())) {
-//            throw new BusinessException(ResultCodeEnum.USERNAME_PASSWORD_ERROR);
-//        }
-//        //查重：用户名已存在？
-//        if (userService.getByUsername(registerVo.getUsername()) != null) {
-//            throw new BusinessException(ResultCodeEnum.USERNAME_EXIST);
-//        }
-//        if (registerVo.getRoleType()=="PetOwner")
-//        {
-//            userService.insertPetOwner(registerVo);
-//        }
-//        userService.insert(registerVo);
-//        //注册即登录：生成token返回
-//        String token = jwtUtil.generateToken(registerVo.getUsername());
-//        Map<String, String> result = new HashMap<>();
-//        result.put("token", token);
-//        return Result.success(result);
-//    }
-//    /**
-//     * 登录接口：核心流程→认证→生成token→返回
-//     */
-//    @PostMapping("/login")
-//    public Result<Map<String, String>> login(@RequestBody LoginVo loginForm) {
-//        // 1. 用户名密码认证
-//        Authentication authentication = authenticationManager.authenticate(
-//                new UsernamePasswordAuthenticationToken(loginForm.getUsername(), loginForm.getPassword())
-//        );
-//        // 2. 认证成功，生成token
-//        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-//        String token = jwtUtil.generateToken(userDetails.getUsername());
-//        // 3. 返回token
-//        Map<String, String> result = new HashMap<>();
-//        result.put("token", token);
-//        return Result.success(result);
-//    }
-//
-//    /**
-//     * 退出登录：前后端分离只需前端删除token，后端无需处理
-//     */
-//    @PostMapping("/logout")
-//    public Result<Void> logout() {
-//        return Result.success();
-//    }
-
     @Autowired
     private UserDetailsService  userDetailsService;
     @Autowired
@@ -100,6 +45,7 @@ public class AuthController {
     private JwtUtil jwtUtil;
 
     // 员工登录
+    @Log(operation = "员工登录")
     @PostMapping("/user/login")
     public Result<Map<String, Object>> UserLogin(@RequestBody LoginDto dto) throws JSONException {
         UserDetails user = userDetailsService.loadUserByUsername(dto.getUsername());
@@ -133,6 +79,7 @@ public class AuthController {
         return Result.success(result);
     }
     // 主人登录
+    @Log(operation = "宠物主人登录")
     @PostMapping("/owner/login")
     public Result<Map<String, Object>> ownerLogin(@RequestBody PetOwnerDto dto) {
         UserDetails ownerdetails = ownerUserDetailsService.loadUserByUsername(dto.getUsername());
@@ -145,8 +92,7 @@ public class AuthController {
             return Result.fail("用户不存在");
         }
         //更新最近登录时间
-        owner.setLastLoginTime(LocalDateTime.now());
-        ownerService.update(owner);
+        ownerService.updatelastLoginTime(owner);
         String token = jwtUtil.createOwnerToken(owner.getId(), owner.getUsername());
         Map<String, Object> result = new HashMap<>();
         result.put("token", token);

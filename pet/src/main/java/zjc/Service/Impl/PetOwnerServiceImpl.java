@@ -4,6 +4,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import zjc.Mapper.OwnerMapper;
 import zjc.Service.PetOwnerService;
@@ -14,12 +15,15 @@ import zjc.entity.PetOwner;
 import zjc.result.Result;
 import zjc.utils.SecurityContextUtil;
 
+import java.time.LocalDateTime;
 import java.util.List;
 @Slf4j
 @Service
 public class PetOwnerServiceImpl implements PetOwnerService {
     @Autowired
     private OwnerMapper ownerMapper;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     /*
     根据ID查询宠物主人信息
@@ -54,12 +58,10 @@ public class PetOwnerServiceImpl implements PetOwnerService {
         return null;
     }
 
-    /*
-    修改宠物主人信息
-     */
     @Override
-    public boolean update(PetOwner petOwner) {
-        // 调用Mapper修改，受影响行数>0则成功
-        return ownerMapper.updateById(petOwner) > 0;
+    public void update(PetOwner petOwner) {
+        petOwner.setUpdateTime(LocalDateTime.now());
+        petOwner.setPassword(passwordEncoder.encode(petOwner.getPassword()));
+        ownerMapper.updateById(petOwner);
     }
 }

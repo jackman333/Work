@@ -22,9 +22,8 @@ public interface PetOwnerService {
      * @param pageSize 每页条数
      */
     PageResult<Pet> listPage(Integer pageNum, Integer pageSize);
-
     /**
      * 修改宠物主人信息
      */
-    boolean update(PetOwner petOwner);
+    void update(PetOwner petOwner);
 }

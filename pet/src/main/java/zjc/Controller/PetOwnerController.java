@@ -12,6 +12,7 @@ import zjc.entity.PetAddDTO;
 import zjc.entity.PetOwner;
 import zjc.entity.PetVaccineRecord;
 import zjc.result.Result;
+import zjc.service.OwnerService;
 import zjc.utils.SecurityContextUtil;
 
 import java.util.List;
@@ -28,7 +29,6 @@ public class PetOwnerController {
     private PetOwnerService petOwnerService;
     @Autowired
     private PetService petService;
-
 
     /*
     宠物建档
@@ -101,10 +101,7 @@ public class PetOwnerController {
     @PreAuthorize("hasRole('ROLE_OWNER')")
     @PutMapping
     public Result<Void> update(@RequestBody PetOwner petOwner) {
-        boolean success = petOwnerService.update(petOwner);
-        if (success) {
-            return Result.success();
-        }
-        return Result.fail("修改失败，请检查ID是否存在");
+        petOwnerService.update(petOwner);
+        return Result.success();
     }
 }
