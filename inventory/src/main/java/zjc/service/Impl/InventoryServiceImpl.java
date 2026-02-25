@@ -141,9 +141,6 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
         if (dto.getMedicineId() == null) {
             return Result.fail("药品ID不能为空");
         }
-        if (dto.getBatchNo() == null || dto.getBatchNo().isEmpty()) {
-            return Result.fail("批次号不能为空");
-        }
         //生成批次号
         String batchNo = OrderNoGenerator.generate("BNV");
 

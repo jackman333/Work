@@ -9,14 +9,11 @@ import zjc.entity.Inventory;
 import zjc.entity.Medicine;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface InventoryMapper extends BaseMapper<Inventory> {
 
-    /**
-     * 查询可用库存批次（按先进先出：先按有效期排序，再按入库时间排序）
-     * 使用FOR UPDATE锁定行，防止并发问题
-     */
     @Select("SELECT * FROM inventory " +
             "WHERE medicine_id = #{medicineId} " +
             "AND status = 'NORMAL' " +
@@ -26,9 +23,6 @@ public interface InventoryMapper extends BaseMapper<Inventory> {
             "FOR UPDATE")
     List<Inventory> selectAvailableBatches(@Param("medicineId") Long medicineId);
 
-    /**
-     * 乐观锁更新库存
-     */
     @Update("UPDATE inventory SET " +
             "quantity = quantity - #{deductQuantity}, " +
             "status = CASE WHEN quantity - #{deductQuantity} <= 0 THEN 'EMPTY' ELSE status END, " +
@@ -41,4 +35,20 @@ public interface InventoryMapper extends BaseMapper<Inventory> {
     Medicine getById(Long medicineId);
     @Select("SELECT * FROM inventory WHERE medicine_id = #{medicineId} AND batch_no = #{batchNo} LIMIT 1")
     Inventory selectByMedicineAndBatch(@Param("medicineId") Long medicineId, @Param("batchNo") String batchNo);
+
+    @Select("SELECT m.id as medicine_id, m.medicine_name, m.warning_threshold," +
+            "COALESCE(SUM(i.quantity), 0) as total_quantity " +
+            "FROM medicine m " +
+            "LEFT JOIN inventory i ON m.id = i.medicine_id AND i.status = 'NORMAL' " +
+            "GROUP BY m.id, m.medicine_name, m.warning_threshold")
+    List<Map<String, Object>> selectStockSummary();
+
+    @Select("SELECT * FROM inventory " +
+            "WHERE status = 'NORMAL' " +
+            "AND expiry_date < CURDATE() " +
+            "AND quantity > 0")
+    List<Inventory> selectExpiredBatches();
+
+    @Update("UPDATE inventory SET status = 'EXPIRED', update_time = NOW() WHERE id = #{id}")
+    int updateStatusToExpired(@Param("id") Long id);
 }
