@@ -68,6 +68,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/user/**").authenticated()
                         .requestMatchers("/owner/**").hasAuthority("ROLE_OWNER")
                         .requestMatchers("/petowner/**").hasAuthority("ROLE_OWNER")
