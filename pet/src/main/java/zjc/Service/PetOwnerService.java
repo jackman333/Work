@@ -26,4 +26,10 @@ public interface PetOwnerService {
      * 修改宠物主人信息
      */
     void update(PetOwner petOwner);
+
+    PageResult getAppointments();
+
+    Result getWaitingAppointments();
+
+    Result getFinishedAppointments();
 }

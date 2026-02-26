@@ -20,4 +20,10 @@ public interface AppointMentService {
     Result cancelAppointment(Long appointmentId);
 
     Result confineAppointment(String appointmentNo);
+
+    Result selecttodayappintment();
+
+    Result selectwaitappintment();
+
+    Result selectconfineappintment();
 }

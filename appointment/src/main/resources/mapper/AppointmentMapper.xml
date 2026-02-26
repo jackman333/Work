@@ -150,9 +150,9 @@
                 OR (
                                 appointment_date = #{today}
                             AND (
-                                        (time_slot = 'MORNING' AND #{currentOrder} &gt; 1)
-                                        OR (time_slot = 'AFTERNOON' AND #{currentOrder} &gt; 2)
-                                        OR (time_slot = 'EVENING' AND #{currentOrder} &gt; 3)
+                                        (time_slot = 'MORNING' AND #{nowOrder} &gt; 1)
+                                        OR (time_slot = 'AFTERNOON' AND #{nowOrder} &gt; 2)
+                                        OR (time_slot = 'EVENING' AND #{nowOrder} &gt; 3)
                                     )
                         )
             )

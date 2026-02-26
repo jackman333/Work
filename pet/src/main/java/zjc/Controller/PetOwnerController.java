@@ -104,4 +104,30 @@ public class PetOwnerController {
         petOwnerService.update(petOwner);
         return Result.success();
     }
+
+    /*
+    查询预约记录
+     */
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @GetMapping("/confirmed")
+    public Result getConfirmedAppointments() {
+        PageResult pageResult= petOwnerService.getAppointments();
+        return Result.success(pageResult);
+    }
+    /*
+    查询待就诊数
+     */
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @GetMapping("/waiting")
+    public Result getWaitingAppointments() {
+        return petOwnerService.getWaitingAppointments();
+    }
+    /*
+    查询已完成预约数
+     */
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @GetMapping("/finished")
+    public Result getFinishedAppointments() {
+        return petOwnerService.getFinishedAppointments();
+    }
 }

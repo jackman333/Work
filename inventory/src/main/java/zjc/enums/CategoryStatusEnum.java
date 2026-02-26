@@ -1,5 +1,6 @@
 package zjc.enums;
 
+import com.baomidou.mybatisplus.annotation.EnumValue;
 import lombok.Getter;
 
 @Getter
@@ -7,6 +8,7 @@ public enum CategoryStatusEnum {
     DISABLED(0, "禁用"),
     ENABLED(1, "启用");
 
+    @EnumValue
     private final Integer dbValue;
     private final String desc;
 

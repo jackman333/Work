@@ -180,4 +180,13 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
         inventoryRecordMapper.insert(record);
         return Result.success(inventory.getId());
     }
+    /*
+    获取今日库存入库次数
+     */
+    @Override
+    public Result getTodayDrug() {
+        Long count=inventoryRecordMapper.selectbydate(LocalDateTime.now());
+        return Result.success(count);
+
+    }
 }

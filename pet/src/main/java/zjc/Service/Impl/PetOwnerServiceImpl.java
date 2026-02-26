@@ -10,6 +10,7 @@ import zjc.Mapper.OwnerMapper;
 import zjc.Service.PetOwnerService;
 
 import zjc.Vo.PageResult;
+import zjc.entity.AppointmentVo;
 import zjc.entity.Pet;
 import zjc.entity.PetOwner;
 import zjc.result.Result;
@@ -57,11 +58,48 @@ public class PetOwnerServiceImpl implements PetOwnerService {
         }
         return null;
     }
-
+    /*
+    修改宠物主人信息
+     */
     @Override
     public void update(PetOwner petOwner) {
         petOwner.setUpdateTime(LocalDateTime.now());
         petOwner.setPassword(passwordEncoder.encode(petOwner.getPassword()));
         ownerMapper.updateById(petOwner);
+    }
+
+    /*
+    查询宠物主人的预约记录
+     */
+    @Override
+    public PageResult getAppointments() {
+        PageHelper.startPage(1,4);
+        Long userid= SecurityContextUtil.getCurrentUserId();
+        List<AppointmentVo> petList = ownerMapper.getAppointments(userid);
+        PageInfo pageInfo = new PageInfo<>(petList);
+        return new PageResult<>(
+                pageInfo.getTotal(), // 总记录数
+                pageInfo.getPages(), // 总页数
+                pageInfo.getList()   // 当前页数据
+        );
+    }
+
+    /*
+    查询宠物主人的已确认预约
+     */
+    @Override
+    public Result getWaitingAppointments() {
+        Long userid= SecurityContextUtil.getCurrentUserId();
+        Long count=ownerMapper.getWaitingAppointments(userid);
+        return Result.success(count);
+    }
+    /*
+    查询宠物主人的已完成预约数
+     */
+    @Override
+    public Result getFinishedAppointments() {
+        Long userid= SecurityContextUtil.getCurrentUserId();
+        Long count=ownerMapper.getFinishedAppointments(userid);
+        return Result.success(count);
     }
 }

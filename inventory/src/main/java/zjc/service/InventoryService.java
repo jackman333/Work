@@ -2,6 +2,7 @@ package zjc.service;
 
 import zjc.dto.InventoryDeductDTO;
 import zjc.entity.Medicine;
+import zjc.result.Result;
 
 import java.util.List;
 
@@ -32,4 +33,6 @@ public interface InventoryService {
      * @return 药品信息
      */
     Medicine getById(Long medicineId);
+
+    Result getTodayDrug();
 }

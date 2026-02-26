@@ -2,6 +2,7 @@ package zjc.Mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.*;
+import zjc.entity.AppointmentVo;
 import zjc.entity.Pet;
 import zjc.entity.PetOwner;
 
@@ -49,6 +50,15 @@ public interface OwnerMapper extends BaseMapper<PetOwner> {
             "</script>"
     })
     int updateById(PetOwner petOwner);
+    @Select("SELECT appointment_no,appointment_date,a.status,p.pet_name,s.real_name,a.time_slot FROM appointment a " +
+            "LEFT JOIN pet p on a.pet_id=p.id " +
+            "LEFT JOIN sys_user s on a.doctor_id=s.id " +
+            "WHERE a.owner_id = #{userId}")
+    List<AppointmentVo> getAppointments(Long userId);
+    @Select("SELECT COUNT(*) FROM appointment WHERE owner_id = #{userId} AND status = 'CONFIRMED'")
+    Long getWaitingAppointments(Long userId);
+    @Select("SELECT COUNT(*) FROM appointment WHERE owner_id = #{userid} AND status = 'COMPLETED'")
+    Long getFinishedAppointments(Long userid);
 }
 
 

@@ -110,4 +110,17 @@ public class TreatmentController {
         Result result=prescriptionService.createPrescription(dto);
         return result;
     }
+
+
+    /*
+    医生工作台统计
+     */
+
+    //医生查看完成诊疗数
+    @PreAuthorize("hasRole('ROLE_DOCTOR')")
+    @GetMapping("doctor/get/finish")
+    public Result<Integer> getFinishToday(){
+        Result result=consultationService.selectfinishtoday();
+        return result;
+    }
 }

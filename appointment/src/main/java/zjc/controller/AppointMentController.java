@@ -101,4 +101,45 @@ public class AppointMentController {
         Result result=appointMentService.cancelAppointment(id);
         return result;
     }
+
+
+    //管理员查看今日预约
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN')")
+    @GetMapping("admin/get")
+    public Result<PageResult<AppointmentVo>> getAllAppointments(){
+        Result result=appointMentService.selecttodayappintment();
+        return result;
+    }
+
+    //管理员查看今日待诊数
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @GetMapping("admin/get/wait")
+    public Result<Integer> getWaitConsultations(){
+        Result result=appointMentService.selectwaitappintment();
+        return result;
+    }
+
+
+    //医生查看今日预约
+    @PreAuthorize("hasRole('ROLE_DOCTOR')")
+    @GetMapping("doctor/gettoday")
+    public Result<PageResult<AppointmentVo>> getTodayAppointments(){
+        Result result=appointMentService.selecttodayappintment();
+        return result;
+    }
+
+    //医生查看今日待诊数
+    @PreAuthorize("hasRole('ROLE_DOCTOR')")
+    @GetMapping("doctor/get/todaywait")
+    public Result<Integer> getWaitToday(){
+        Result result=appointMentService.selectwaitappintment();
+        return result;
+    }
+    //护士查看今日预约未登记数
+    @PreAuthorize("hasRole('ROLE_NURSE')")
+    @GetMapping("nurse/get/todaywait")
+    public Result<Integer> getWaitTodayNurse(){
+        Result result=appointMentService.selectconfineappintment();
+        return result;
+    }
 }

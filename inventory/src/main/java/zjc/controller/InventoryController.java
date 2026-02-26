@@ -22,4 +22,13 @@ public class InventoryController {
     public Result<Long> inbound(@RequestBody InventoryInboundDTO dto) {
         return inventoryService.inbound(dto);
     }
+
+    /*
+     * 护士查询今日药品入库次数
+     */
+    @PreAuthorize("hasRole('ROLE_NURSE')")
+    @GetMapping("nurse/get/todaydrug")
+    public Result getTodayDrug() {
+        return inventoryService.getTodayDrug();
+    }
 }

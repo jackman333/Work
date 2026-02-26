@@ -242,10 +242,84 @@ public class AppointMentServiceImpl implements AppointMentService {
         }
     }
 
+    /*
+    获取当前时段
+     */
     private int getCurrentOrder() {
         LocalTime t = LocalTime.now();
         if (t.isBefore(LocalTime.NOON)) return 2;      // 12点前，上午已结束
         if (t.isBefore(LocalTime.of(18,0))) return 3;  // 18点前，下午已结束
         return 4;  // 晚上已结束（实际上晚上结束就是第二天了）
+    }
+
+    /*
+    查询今日预约（医生和管理员）
+     */
+    @Override
+    public Result selecttodayappintment() {
+        try {
+            PageHelper.startPage(1,10);
+            List<AppointmentVo> appointmentVoList;
+            //区分医生和管理员
+            if (!SecurityContextUtil.getCurrentUsername().equals("admin")) {
+                appointmentVoList=AppointmentMapper.selectdoctortodayappointments(SecurityContextUtil.getCurrentUserId(),LocalDate.now());
+            }else {
+                appointmentVoList = AppointmentMapper.selecttodayappintment(LocalDate.now());
+            }
+            PageInfo<AppointmentVo> pageInfo = new PageInfo<>(appointmentVoList);
+            PageResult<AppointmentVo> pageResult =  new PageResult<>(
+                    pageInfo.getTotal(), // 总记录数
+                    pageInfo.getPages(), // 总页数
+                    pageInfo.getList()   // 当前页数据
+            );
+            return Result.success(pageResult);
+        }
+        catch (Exception e)
+        {
+            return Result.fail("查询今日预约失败");
+        }
+    }
+    /*
+    查询今日待诊数（医生和管理员）
+     */
+    @Override
+    public Result selectwaitappintment() {
+        Long num;
+        try {
+            if (!"admin".equals(SecurityContextUtil.getCurrentUsername())){
+                num = AppointmentMapper.selectdoctorwaitappintment(SecurityContextUtil.getCurrentUserId(),LocalDate.now());
+
+            }else {
+                num=AppointmentMapper.selectwaitappintment(LocalDate.now());
+            }
+            Long count=num;
+            return Result.success(count);
+        } catch (Exception e)
+        {
+            log.error("查询待今日待诊数失败: {}", e.getMessage());
+            return Result.fail("查询待今日待诊数失败");
+        }
+    }
+
+    /*
+    护士查询今日预约未登记数
+     */
+    @Override
+    public Result selectconfineappintment() {
+        try {
+            PageHelper.startPage(1,10);
+            List< AppointmentVo> appointmentVoList=AppointmentMapper.selectconfineappintment(LocalDate.now());
+            PageInfo<AppointmentVo> pageInfo = new PageInfo<>(appointmentVoList);
+            PageResult<AppointmentVo> pageResult =  new PageResult<>(
+                    pageInfo.getTotal(), // 总记录数
+                    pageInfo.getPages(), // 总页数
+                    pageInfo.getList()   // 当前页数据
+            );
+            return Result.success(pageResult);
+        } catch (Exception e)
+        {
+            log.error("查询今日未登记数失败: {}", e.getMessage());
+            return Result.fail("查询今日未登记数失败");
+        }
     }
 }
