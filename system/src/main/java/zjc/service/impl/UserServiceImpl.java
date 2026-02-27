@@ -12,32 +12,38 @@ import zjc.entity.PetOwner;
 import zjc.entity.User;
 import zjc.mapper.UserMapper;
 import zjc.result.Result;
+import zjc.service.CacheService;
 import zjc.service.UserService;
 
 import java.time.LocalDateTime;
 import java.util.List;
+/*
+*用户服务实现类
+ */
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
+
     @Autowired
     private UserMapper UserMapper;
+
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    /*
-    admin接口
-     */
+    @Autowired
+    private CacheService cacheService;
 
-    // 根据用户名查询用户
+    private static final String USER_CACHE_PREFIX = "user:";
+
     @Override
     public User getByUsername(String username) {
         return UserMapper.selectByUsername(username);
     }
-    // 根据用户ID查询角色编码
+
     @Override
     public List<String> getRoleCodesByUserId(Long userId) {
         return UserMapper.selectRoleCodesByUserId(userId);
     }
-    // 根据用户ID查询权限编码
+
     @Override
     public List<String> getPermCodesByUserId(Long userId) {
         return UserMapper.selectPermCodesByUserId(userId);
@@ -46,62 +52,35 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public Result addshedule(DoctorSchedule doctorSchedule) {
         try {
-            //查询医生状态是否正常
             User doctor = UserMapper.selectById(doctorSchedule.getDoctorId());
             if (doctor == null) {
                 throw new RuntimeException("医生不存在");
             }
-            if (doctor.getStatus()==0)
-            {
+            if (doctor.getStatus() == 0) {
                 throw new RuntimeException("医生状态异常");
             }
-            //查询该医生在同一日期和时段是否已有排班
             DoctorSchedule oldDoctorSchedule = UserMapper.getScheduleList(doctorSchedule);
             if (oldDoctorSchedule != null) {
                 throw new RuntimeException("该医生在所选日期和时段已有排班，请检查后重试");
             }
-            // 插入排班
             doctorSchedule.setBookedCount(0);
             doctorSchedule.setCreateTime(LocalDateTime.now());
             doctorSchedule.setStatus(1);
             UserMapper.addshedule(doctorSchedule);
             return Result.success("插入排班成功");
-        }catch (Exception e)
-        {
-            throw new RuntimeException("添加排班失败: "+e.getMessage());
+        } catch (Exception e) {
+            throw new RuntimeException("添加排班失败: " + e.getMessage());
         }
     }
 
-    // 注册
-//    @Override
-//    public void insert(RegisterDto registerDto)
-//    {
-//        User user = new User();
-//        BeanUtils.copyProperties(registerDto, user);
-//        user.setPassword(passwordEncoder.encode(registerDto.getPassword()));
-//        user.setStatus(1);
-//        user.setCreateTime(LocalDateTime.now());
-//        user.setIs_deleted(0);
-//
-//
-//        //保存用户
-//        UserMapper.save(user);
-//    }
-
-
-    /*
-    * 以下为用户管理相关
-     */
     @Override
-    public void add(User user){
+    public void add(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setStatus(1);
         user.setCreateTime(LocalDateTime.now());
         user.setIs_deleted(0);
-        //保存用户
         UserMapper.save(user);
     }
-
 
     @Override
     public User getById(Long id) {
@@ -110,54 +89,82 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         return UserMapper.selectById(id);
     }
-
+    /**
+     * 获取宠物所有人列表
+     */
     @Override
     public PageResult<PetOwner> ownerlistPage(Integer pageNum, Integer pageSize) {
-        // 1. 设置分页参数（PageHelper插件核心）
         PageHelper.startPage(pageNum, pageSize);
-        // 2. 查询数据（自动分页）
         List<PetOwner> PetOwnerList = UserMapper.selectPetOwnerPageList();
-        // 3. 封装分页信息
         PageInfo<PetOwner> pageInfo = new PageInfo<>(PetOwnerList);
-        // 4. 构造分页结果返回
         return new PageResult<>(
-                pageInfo.getTotal(), // 总条数
-                pageInfo.getPages(), // 总页数
-                pageInfo.getList()   // 当前页数据
+                pageInfo.getTotal(),
+                pageInfo.getPages(),
+                pageInfo.getList()
         );
     }
-
+    /*
+    * 获取用户列表
+     */
     @Override
     public PageResult<User> listPage(Integer pageNum, Integer pageSize) {
-        // 1. 设置分页参数（PageHelper插件核心）
         PageHelper.startPage(pageNum, pageSize);
-        // 2. 查询数据（自动分页）
         List<User> userList = UserMapper.selectPageList();
-        // 3. 封装分页信息
         PageInfo<User> pageInfo = new PageInfo<>(userList);
-        // 4. 构造分页结果返回
         return new PageResult<>(
-                pageInfo.getTotal(), // 总条数
-                pageInfo.getPages(), // 总页数
-                pageInfo.getList()   // 当前页数据
+                pageInfo.getTotal(),
+                pageInfo.getPages(),
+                pageInfo.getList()
         );
     }
-
+    /*
+    * 更新用户
+     */
     @Override
     public boolean update(User user) {
         if (user == null || user.getId() == null) {
             return false;
         }
-        // 调用Mapper修改，返回受影响行数>0则成功
-        return UserMapper.updateById(user) > 0;
-    }
-
+        boolean result = UserMapper.updateById(user) > 0;
+        //区分修改用户信息和修改登录时间
+        if (user.getLastLoginTime()==null) {
+            if (result) {
+                //根据id清除用户
+                clearUserCacheById(user.getId());
+            }
+        }
+        return result;
+    }/*
+    * 删除用户
+     */
     @Override
     public boolean removeById(Long id) {
         if (id == null || id <= 0) {
             return false;
         }
-        // 调用Mapper逻辑删除，返回受影响行数>0则成功
-        return UserMapper.deleteById(id) > 0;
+        User user = UserMapper.selectById(id);
+        boolean result = UserMapper.deleteById(id) > 0;
+        if (result && user != null) {
+            //根据id、用户名清除用户
+            clearUserCache(user.getId(), user.getUsername());
+        }
+        return result;
+    }
+    /*
+    * 清除用户缓存
+     */
+    private void clearUserCacheById(Long userId) {
+        User user = UserMapper.selectById(userId);
+        if (user != null) {
+            clearUserCache(userId, user.getUsername());
+        }
+    }
+    /*
+    * 清除用户缓存
+     */
+    private void clearUserCache(Long userId, String username) {
+        cacheService.delete(USER_CACHE_PREFIX + "info:" + username);
+        cacheService.delete(USER_CACHE_PREFIX + "roles:" + userId);
+        cacheService.delete(USER_CACHE_PREFIX + "perms:" + userId);
     }
 }

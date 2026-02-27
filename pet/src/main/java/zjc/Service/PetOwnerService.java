@@ -14,8 +14,6 @@ public interface PetOwnerService {
      * 根据ID查询单条宠物主人信息
      */
     PetOwner getById(Long id);
-
-    //todo 后期替换为分页查看宠物列表
     /**
      * 分页查询宠物主人列表
      * @param pageNum 当前页码

@@ -70,9 +70,11 @@ public class AuthController {
         {
             return Result.fail("用户不存在");
         }
+        //更新最近登录时间
         user1.setLastLoginTime(LocalDateTime.now());
         userService.update(user1);
         String token = jwtUtil.createUserToken(user1.getId(), user1.getUsername(), roles, permissions);
+        //返回用户角色类型和token
         Map<String, Object> result = new HashMap<>();
         result.put("token", token);
         result.put("type", roles.get(0));
