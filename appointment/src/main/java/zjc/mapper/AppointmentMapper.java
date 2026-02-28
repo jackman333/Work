@@ -36,6 +36,9 @@ public interface AppointmentMapper extends BaseMapper<Appointment> {
     List<Appointment> findExpiredAppointments(LocalDate today, int nowOrder);
 
     void updateStatus(String appointmentNo, AppointmentStatus appointmentStatus);
+
+    Appointment selectByAppointmentNo(String appointmentNo);
+
     @Select("select * from appointment where appointment_date=#{date} and status='PENDING'")
     List<AppointmentVo> selecttodayappintment(LocalDate date);
     @Select("select count(*) from consultation where status='WAITING' and visit_date=#{date}")

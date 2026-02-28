@@ -12,12 +12,15 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import zjc.Vo.PageResult;
+import zjc.constant.AppointmentEvent;
 import zjc.constant.AppointmentStatus;
 import zjc.dto.AppointmentDto;
 import zjc.entity.Appointment;
+import zjc.exception.BusinessException;
 import zjc.mapper.AppointmentMapper;
 import zjc.result.Result;
 import zjc.service.AppointMentService;
+import zjc.statemachine.AppointmentStateMachine;
 import zjc.utils.OrderNoGenerator;
 import zjc.utils.SecurityContextUtil;
 import zjc.vo.AppointmentVo;
@@ -39,6 +42,8 @@ public class AppointMentServiceImpl implements AppointMentService {
     private AppointmentMapper AppointmentMapper;
     @Autowired
     private AppointmentLockImpl appointmentLock;
+    @Autowired
+    private AppointmentStateMachine stateMachine;
     /*
     主人查看医生排班
      */
@@ -149,41 +154,33 @@ public class AppointMentServiceImpl implements AppointMentService {
     public Result cancelAppointment(Long appointmentid) {
         try {
             Appointment appointment=AppointmentMapper.selectById(appointmentid);
-            //预约状态检测
             if (appointment==null)
             {
-                throw new RuntimeException("预约不存在");
+                throw new BusinessException(400,"预约不存在");
             }
-            if (!appointment.getStatus().equals(AppointmentStatus.PENDING)&&!appointment.getStatus().equals(AppointmentStatus.CONFIRMED))
-            {
-                throw new RuntimeException("预约无法取消");
-            }
-            //取消预约权限校验
             if (SecurityContextUtil.getCurrentUserType().equals("OWNER")) {
                 if (!appointment.getOwnerId().equals(SecurityContextUtil.getCurrentUserId())) {
-                    throw new RuntimeException("无权限取消预约");
+                    throw new BusinessException(403,"无权限取消预约");
                 }
-                AppointmentMapper.cancelAppointment(appointment);
-                //修改排班数据
-                Long scheduleId = AppointmentMapper.selectappointment(appointment.getAppointmentNo());
-                AppointmentMapper.cancelbooked_count(scheduleId);
             }
             if (SecurityContextUtil.getCurrentUserType().equals("STAFF")){
                 if (!appointment.getDoctorId().equals(SecurityContextUtil.getCurrentUserId()))
                 {
-                    throw new RuntimeException("无权限取消预约");
+                    throw new BusinessException(403,"无权限取消预约");
                 }
-                AppointmentMapper.cancelAppointment(appointment);
-                //修改排班数据
-                Long scheduleId=AppointmentMapper.selectappointment(appointment.getAppointmentNo());
-                AppointmentMapper.cancelbooked_count(scheduleId);
             }
+            stateMachine.transition(appointment, AppointmentEvent.USER_CANCEL);
+            AppointmentMapper.cancelAppointment(appointment);
+            return Result.success("取消预约成功");
+        }
+        catch (BusinessException e) {
+            return Result.fail(e.getMessage());
         }
         catch (Exception e)
         {
+            log.error("取消预约失败", e);
             return Result.fail("取消预约失败");
         }
-        return Result.success("取消预约成功");
     }
 
 
@@ -194,64 +191,20 @@ public class AppointMentServiceImpl implements AppointMentService {
     @Override
     public Result confineAppointment(String appointmentNo) {
         try {
-            AppointmentStatus status=AppointmentMapper.selectappointmentstatus(appointmentNo);
-            if (status==null)
-            {
-                throw new RuntimeException("预约不存在");
+            Appointment appointment = AppointmentMapper.selectByAppointmentNo(appointmentNo);
+            if (appointment == null) {
+                throw new BusinessException(400, "预约不存在");
             }
-            if (status.equals(AppointmentStatus.CANCELLED)){
-                throw new RuntimeException("预约已取消");
-            }
-            if (!status.equals(AppointmentStatus.PENDING))
-            {
-                throw new RuntimeException("预约状态异常，无法确认");
-            }
-            //确认预约
+            stateMachine.transition(appointment, AppointmentEvent.DOCTOR_CONFIRM);
             AppointmentMapper.confineAppointment(appointmentNo);
-            //todo 通知医生和主人预约成功？
-        }catch (Exception e)
-            {
-            return Result.fail("确认预约失败: "+e.getMessage());
-        }
-        return Result.success("确认预约成功");
-    }
-    /*
-    定时任务清理过期预约
-     */
-    // 每天0点、12点、18点执行（时段切换点）
-    @Scheduled(cron = "0 0 0,12,18 * * ?")
-    @Transactional
-    public void expireTask() {
-        LocalDate today = LocalDate.now();
-        int nowOrder = getCurrentOrder();
-        // 返回值含义：当前已过去的时段阈值
-        // 2 = 上午已结束（当前是下午或更晚）
-        // 3 = 下午已结束（当前是晚上或更晚）
-        // 4 = 晚上已结束（当前是第二天凌晨）
-
-
-        // 查询并批量更新
-        List<Appointment> list = AppointmentMapper.findExpiredAppointments(today, nowOrder);
-
-        for (Appointment apt : list) {
-            // 更新状态
-            AppointmentMapper.updateStatus(apt.getAppointmentNo(),AppointmentStatus.EXPIRED);
-            // 修改排班数据--复用取消预约逻辑
-            AppointmentMapper.cancelbooked_count(apt.getScheduleId());
-            log.info("预约[{}]已过期", apt.getAppointmentNo());
+            return Result.success("确认预约成功");
+        } catch (BusinessException e) {
+            return Result.fail("确认预约失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("确认预约失败", e);
+            return Result.fail("确认预约失败");
         }
     }
-
-    /*
-    获取当前时段
-     */
-    private int getCurrentOrder() {
-        LocalTime t = LocalTime.now();
-        if (t.isBefore(LocalTime.NOON)) return 2;      // 12点前，上午已结束
-        if (t.isBefore(LocalTime.of(18,0))) return 3;  // 18点前，下午已结束
-        return 4;  // 晚上已结束（实际上晚上结束就是第二天了）
-    }
-
     /*
     查询今日预约（医生和管理员）
      */

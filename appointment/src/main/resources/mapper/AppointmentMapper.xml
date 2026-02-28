@@ -166,4 +166,10 @@
         </set>
         WHERE appointment_no = #{appointmentNo}
     </update>
+
+    <select id="selectByAppointmentNo" resultType="zjc.entity.Appointment">
+        SELECT *
+        FROM appointment
+        WHERE appointment_no = #{appointmentNo}
+    </select>
 </mapper>
