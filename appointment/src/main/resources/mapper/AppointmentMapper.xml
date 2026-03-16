@@ -4,7 +4,6 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="zjc.mapper.AppointmentMapper">
 
-    <!--查询医生排班信息-->
     <select id="selectPageList" resultType="zjc.vo.DoctorScheduleVo">
         SELECT su.real_name AS doctorName,
                su.avatar    AS doctorImage,
@@ -20,9 +19,8 @@
             su.is_deleted = 0
           AND su.status = 1
           AND ds.booked_count &lt; ds.max_appointments
-            -- 业务过滤条件：指定日期 + 排班状态为可用
-          AND ds.schedule_date =#{date} -- 替换为目标日期
-          AND ds.status = 'AVAILABLE' -- 仅查可预约的排班
+          AND ds.schedule_date =#{date}
+          AND ds.status = 'AVAILABLE'
     </select>
     <select id="selectbydoctorid" resultType="java.lang.String">
         select status
@@ -34,7 +32,6 @@
     </select>
 
 
-    <!--插入预约单-->
     <insert id="addAppointment">
         INSERT INTO appointment (
         appointment_no,
@@ -47,7 +44,6 @@
         symptom_desc,
         status,
         cancel_reason
-        <!-- create_time和update_time由数据库默认值生成，无需手动插入 -->
         ) VALUES (
         #{appointmentNo},
         #{ownerId},
@@ -118,7 +114,7 @@
         select schedule_id
         from appointment
         where appointment_no = #{AppointmentNo}
-            FOR UPDATE          --行锁保护
+            FOR UPDATE
     </select>
 
     <update id="cancelbooked_count">
@@ -171,5 +167,17 @@
         SELECT *
         FROM appointment
         WHERE appointment_no = #{appointmentNo}
+    </select>
+
+    <select id="selecttodayappintment" resultType="zjc.vo.AppointmentVo">
+        select * from appointment where appointment_date=#{date} and status='PENDING'
+    </select>
+
+    <select id="selectdoctortodayappointments" resultType="zjc.vo.AppointmentVo">
+        select * from appointment where status='PENDING' and doctor_id=#{currentUserId} and appointment_date=#{date}
+    </select>
+
+    <select id="selectconfineappintment" resultType="zjc.vo.AppointmentVo">
+        select * from appointment where status='CONFIRMED' and appointment_date= #{date}
     </select>
 </mapper>

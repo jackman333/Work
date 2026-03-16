@@ -1,8 +1,7 @@
 package zjc.service.impl;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,9 +16,7 @@ import zjc.service.UserService;
 
 import java.time.LocalDateTime;
 import java.util.List;
-/*
-*用户服务实现类
- */
+
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
 
@@ -89,54 +86,43 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         return UserMapper.selectById(id);
     }
-    /**
-     * 获取宠物所有人列表
-     */
+
     @Override
     public PageResult<PetOwner> ownerlistPage(Integer pageNum, Integer pageSize) {
-        PageHelper.startPage(pageNum, pageSize);
-        List<PetOwner> PetOwnerList = UserMapper.selectPetOwnerPageList();
-        PageInfo<PetOwner> pageInfo = new PageInfo<>(PetOwnerList);
+        Page<PetOwner> page = new Page<>(pageNum, pageSize);
+        Page<PetOwner> result = UserMapper.selectPetOwnerPageList(page);
         return new PageResult<>(
-                pageInfo.getTotal(),
-                pageInfo.getPages(),
-                pageInfo.getList()
+                result.getTotal(),
+                (int) result.getPages(),
+                result.getRecords()
         );
     }
-    /*
-    * 获取用户列表
-     */
+
     @Override
     public PageResult<User> listPage(Integer pageNum, Integer pageSize) {
-        PageHelper.startPage(pageNum, pageSize);
-        List<User> userList = UserMapper.selectPageList();
-        PageInfo<User> pageInfo = new PageInfo<>(userList);
+        Page<User> page = new Page<>(pageNum, pageSize);
+        Page<User> result = UserMapper.selectPageList(page);
         return new PageResult<>(
-                pageInfo.getTotal(),
-                pageInfo.getPages(),
-                pageInfo.getList()
+                result.getTotal(),
+                (int) result.getPages(),
+                result.getRecords()
         );
     }
-    /*
-    * 更新用户
-     */
+
     @Override
     public boolean update(User user) {
         if (user == null || user.getId() == null) {
             return false;
         }
         boolean result = UserMapper.updateById(user) > 0;
-        //区分修改用户信息和修改登录时间
         if (user.getLastLoginTime()==null) {
             if (result) {
-                //根据id清除用户
                 clearUserCacheById(user.getId());
             }
         }
         return result;
-    }/*
-    * 删除用户
-     */
+    }
+
     @Override
     public boolean removeById(Long id) {
         if (id == null || id <= 0) {
@@ -145,23 +131,18 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         User user = UserMapper.selectById(id);
         boolean result = UserMapper.deleteById(id) > 0;
         if (result && user != null) {
-            //根据id、用户名清除用户
             clearUserCache(user.getId(), user.getUsername());
         }
         return result;
     }
-    /*
-    * 清除用户缓存
-     */
+
     private void clearUserCacheById(Long userId) {
         User user = UserMapper.selectById(userId);
         if (user != null) {
             clearUserCache(userId, user.getUsername());
         }
     }
-    /*
-    * 清除用户缓存
-     */
+
     private void clearUserCache(Long userId, String username) {
         cacheService.delete(USER_CACHE_PREFIX + "info:" + username);
         cacheService.delete(USER_CACHE_PREFIX + "roles:" + userId);

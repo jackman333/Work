@@ -5,6 +5,7 @@ import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+import zjc.annotation.Log;
 import zjc.dto.AppointmentDto;
 import zjc.result.Result;
 import zjc.service.AppointMentService;
@@ -26,21 +27,21 @@ public class AppointmentLockImpl{
     }
 
     public Result AddRedissonLock(AppointmentDto appointmentDto) {
-        // 1. 定义锁的key（粒度：医生ID + 预约日期 + 预约时段，精准锁，避免锁粒度太大）
+        // 定义锁的key（粒度：医生ID + 预约日期 + 预约时段）
         String lockKey = String.format("appointment:doctor:%s:date:%s:timeslot:%s",
                 appointmentDto.getDoctorId(),
                 appointmentDto.getAppointmentDate(),
                 appointmentDto.getTimeSlot());
         RLock lock = redissonClient.getLock(lockKey);
         try {
-            // 2. 获取锁：等待10秒，锁自动过期30秒（Redisson默认开启看门狗，自动续期）
-            boolean lockAcquired = lock.tryLock(10, 30, TimeUnit.SECONDS);
+            // 获取锁：等待10秒，锁自动过期30秒（Redisson默认开启看门狗，自动续期）
+            boolean lockAcquired = lock.tryLock(10,30,TimeUnit.SECONDS);
 //            System.out.println("lockKey：" + lockKey + "，获取锁结果：" + lockAcquired);
             if (!lockAcquired) {
                 // 获取锁失败，返回友好提示
                 throw new RuntimeException("预约繁忙，请稍后重试！");
             }
-            // 3. 调用带事务的内部方法处理业务逻辑
+            // 调用带事务的内部方法处理业务逻辑
             String appointmentNo = appointmentService.addAppointment(appointmentDto);
             return Result.success(appointmentNo);
         } catch (InterruptedException e) {
@@ -50,9 +51,13 @@ public class AppointmentLockImpl{
             // 业务异常，统一返回
             return Result.fail("预约失败：" + e.getMessage());
         } finally {
-            // 4. 确保锁释放（只有当前线程持有锁时才释放，避免误释放）
+            // 锁释放检查（只有当前线程持有锁时才释放，避免误释放）
             if (lock.isHeldByCurrentThread()) {
-                lock.unlock();
+                try {
+                    lock.unlock();
+                }catch (Exception e){
+                    throw new RuntimeException("释放锁异常：" + e.getMessage());
+                }
             }
         }
     }
