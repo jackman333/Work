@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="zjc.mapper.IncomeStatsMapper">
+
+    <select id="selectTodayIncome" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(paid_amount), 0)
+        FROM bill
+        WHERE DATE(pay_time) = CURDATE()
+        AND payment_status = 'PAID'
+    </select>
+
+    <select id="selectMonthIncome" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(paid_amount), 0)
+        FROM bill
+        WHERE YEAR(pay_time) = YEAR(CURDATE())
+        AND MONTH(pay_time) = MONTH(CURDATE())
+        AND payment_status = 'PAID'
+    </select>
+
+    <select id="selectTotalIncome" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(paid_amount), 0)
+        FROM bill
+        WHERE payment_status = 'PAID'
+    </select>
+
+    <select id="selectPendingAmount" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(payable_amount - paid_amount), 0)
+        FROM bill
+        WHERE payment_status = 'UNPAID' OR payment_status = 'PARTIAL'
+    </select>
+
+    <select id="selectTodayOrderCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM bill
+        WHERE DATE(pay_time) = CURDATE()
+        AND payment_status = 'PAID'
+    </select>
+
+    <select id="selectMonthOrderCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM bill
+        WHERE YEAR(pay_time) = YEAR(CURDATE())
+        AND MONTH(pay_time) = MONTH(CURDATE())
+        AND payment_status = 'PAID'
+    </select>
+
+    <select id="selectIncomeTrend" resultType="zjc.vo.IncomeTrendVo">
+        SELECT DATE_FORMAT(pay_time, '%Y-%m-%d') as date,
+               SUM(paid_amount) as income,
+               COUNT(*) as orderCount
+        FROM bill
+        WHERE pay_time BETWEEN #{startDate} AND #{endDate}
+        AND payment_status = 'PAID'
+        GROUP BY DATE_FORMAT(pay_time,'%Y-%m-%d')
+        ORDER BY date
+    </select>
+
+    <select id="selectIncomeComposition" resultType="zjc.vo.IncomeCompositionVo">
+        SELECT bi.item_type as itemType,
+               CASE bi.item_type
+                   WHEN 'MEDICINE' THEN '药品'
+                   WHEN 'INSPECTION' THEN '检验'
+                   ELSE '其他'
+               END as typeName,
+               SUM(bi.total_price) as amount
+        FROM bill_item bi
+        INNER JOIN bill b ON bi.bill_id = b.id
+        WHERE b.payment_status = 'PAID'
+        AND bi.item_type IN ('MEDICINE', 'INSPECTION')
+        GROUP BY bi.item_type
+    </select>
+
+    <select id="selectPaymentMethodStats" resultType="zjc.vo.PaymentMethodVo">
+        SELECT payment_method as method,
+               CASE payment_method
+                   WHEN 'WECHAT' THEN '微信支付'
+                   WHEN 'ALIPAY' THEN '支付宝'
+                   WHEN 'CASH' THEN '现金'
+                   ELSE '其他'
+               END as methodName,
+               SUM(paid_amount) as amount
+        FROM bill
+        WHERE payment_status = 'PAID'
+        GROUP BY payment_method
+    </select>
+</mapper>

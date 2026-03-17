@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="zjc.mapper.InspectionTestSheetMapper">
+
+    <!-- 结果映射：包含明细 -->
+    <resultMap id="SheetWithDetailMap" type="zjc.entity.InspectionTestSheet">
+        <id column="id" property="id"/>
+        <result column="sheet_no" property="sheetNo"/>
+        <result column="consultation_id" property="consultationId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="primary_category" property="primaryCategory"/>
+        <result column="status" property="status"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="create_time" property="createTime"/>
+        <collection property="items" ofType="zjc.entity.InspectionItemDetail">
+            <id column="detail_id" property="id"/>
+            <result column="item_code" property="itemCode"/>
+            <result column="item_name" property="itemName"/>
+            <result column="category_code" property="categoryCode"/>
+            <result column="unit_price" property="unitPrice"/>
+            <result column="quantity" property="quantity"/>
+            <result column="subtotal" property="subtotal"/>
+        </collection>
+    </resultMap>
+
+    <!-- 查询单详情（带明细） -->
+    <select id="selectDetailById" resultMap="SheetWithDetailMap">
+        SELECT
+            s.*,
+            d.id as detail_id,
+            d.item_code,
+            d.item_name,
+            d.category_code,
+            d.unit_price,
+            d.quantity,
+            d.subtotal
+        FROM inspection_test_sheet s
+                 LEFT JOIN inspection_item_detail d ON s.id = d.sheet_id
+        WHERE s.id = #{sheetId}
+    </select>
+
+</mapper>

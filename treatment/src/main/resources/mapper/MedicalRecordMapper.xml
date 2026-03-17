@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="zjc.mapper.MedicalRecordMapper">
+
+    <resultMap id="BaseResultMap" type="zjc.entity.MedicalRecord">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="consultationId" column="consultation_id" jdbcType="BIGINT"/>
+            <result property="petId" column="pet_id" jdbcType="BIGINT"/>
+            <result property="doctorId" column="doctor_id" jdbcType="BIGINT"/>
+            <result property="chiefComplaint" column="chief_complaint" jdbcType="VARCHAR"/>
+            <result property="presentIllnessHistory" column="present_illness_history" jdbcType="VARCHAR"/>
+            <result property="pastHistory" column="past_history" jdbcType="VARCHAR"/>
+            <result property="examinationFindings" column="examination_findings" jdbcType="VARCHAR"/>
+            <result property="diagnosis" column="diagnosis" jdbcType="VARCHAR"/>
+            <result property="treatmentPlan" column="treatment_plan" jdbcType="VARCHAR"/>
+            <result property="prognosis" column="prognosis" jdbcType="VARCHAR"/>
+            <result property="isContagious" column="is_contagious" jdbcType="TINYINT"/>
+            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+            <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,consultation_id,pet_id,
+        doctor_id,chief_complaint,present_illness_history,
+        past_history,examination_findings,diagnosis,
+        treatment_plan,prognosis,is_contagious,
+        create_time,update_time
+    </sql>
+</mapper>
