@@ -69,6 +69,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/api/ai/**").authenticated()
                         .requestMatchers("/user/**").authenticated()
                         .requestMatchers("/owner/**").hasAuthority("ROLE_OWNER")
                         .requestMatchers("/petowner/**").hasAuthority("ROLE_OWNER")

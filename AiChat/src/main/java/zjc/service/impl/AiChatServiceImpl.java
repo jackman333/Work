@@ -57,10 +57,11 @@ public class AiChatServiceImpl implements AiChatService {
     @Transactional
     public ChatResponseDto chat(ChatRequestDto request) {
         UserRoleEnum userRole = determineUserRole();
+        Long userId = SecurityContextUtil.getCurrentUserId();
         log.info("用户身份: {}", userRole.getDesc());
         // 获取提示词
         PromptStrategy strategy = getStrategy(userRole);
-        String conversationId = getOrCreateConversationId(request, userRole);
+        String conversationId = getOrCreateConversationId(request, userRole, userId);
         // 获取相关知识
         String knowledge = knowledgeRetriever.retrieve(request.getMessage(), userRole);
         log.debug("RAG 检索结果: {}", knowledge != null ? "找到相关知识" : "未找到相关知识");
@@ -88,12 +89,12 @@ public class AiChatServiceImpl implements AiChatService {
     //流式对话
     @Override
     public Flux<String> chatStream(ChatRequestDto request) {
-        //确定用户角色
-        UserRoleEnum userRole = determineUserRole();
+        //使用 Controller 传入的用户信息（避免 SecurityContext 在异步线程中丢失）
+        UserRoleEnum userRole = "STAFF".equals(request.getUserType()) ? UserRoleEnum.DOCTOR : UserRoleEnum.OWNER;
         PromptStrategy strategy = getStrategy(userRole);
         //获取或创建会话ID
         AtomicReference<String> conversationIdRef = new AtomicReference<>();
-        conversationIdRef.set(getOrCreateConversationId(request, userRole));
+        conversationIdRef.set(getOrCreateConversationId(request, userRole, request.getUserId()));
         //获取相关知识添加到系统提示词的参数中
         String knowledge = knowledgeRetriever.retrieve(request.getMessage(), userRole);
         SystemMessage systemPrompt = strategy.buildSystemPrompt(knowledge);
@@ -136,7 +137,7 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     //获取或创建会话ID
-    private String getOrCreateConversationId(ChatRequestDto request, UserRoleEnum userRole) {
+    private String getOrCreateConversationId(ChatRequestDto request, UserRoleEnum userRole, Long userId) {
         //历史会话，尝试使用传入的会话ID
         if (request.getConversationId() != null && !request.getConversationId().isEmpty()) {
             //验证会话ID
@@ -146,7 +147,7 @@ public class AiChatServiceImpl implements AiChatService {
         //新会话
         ChatConversation conversation = new ChatConversation();
         conversation.setConversationNo(OrderNoGenerator.generate("CONV"));
-        conversation.setUserId(SecurityContextUtil.getCurrentUserId());
+        conversation.setUserId(userId);
         conversation.setUserType(userRole.getCode());
         conversation.setTitle(truncateTitle(request.getMessage()));
         conversation.setCreateTime(LocalDateTime.now());

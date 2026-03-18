@@ -55,7 +55,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     /*
     根据用户id加载用户权限
      */
-    @SuppressWarnings("unchecked")  // 忽略警告
+     // 忽略警告
     private List<GrantedAuthority> loadUserAuthorities(Long userId) {
         //缓存用户id和角色码
         List<String> roles = cacheService.getOrLoad(

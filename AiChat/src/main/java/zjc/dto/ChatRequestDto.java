@@ -13,4 +13,10 @@ public class ChatRequestDto {
 
     //用户消息
     private String message;
+    
+    //用户ID（流式接口使用）
+    private Long userId;
+    
+    //用户类型（流式接口使用）
+    private String userType;
 }

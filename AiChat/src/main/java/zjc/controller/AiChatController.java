@@ -3,13 +3,13 @@ package zjc.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import zjc.dto.ChatRequestDto;
 import zjc.dto.ChatResponseDto;
 import zjc.result.Result;
 import zjc.service.AiChatService;
+import zjc.utils.SecurityContextUtil;
 
 @Slf4j
 @RestController
@@ -35,9 +35,15 @@ public class AiChatController {
     public Flux<String> chatStream(@RequestParam String message,
                                     @RequestParam(required = false) String conversationId) {
         log.info("收到流式对话请求: {}", message);
+        // 提前获取用户信息
+        Long userId = SecurityContextUtil.getCurrentUserId();
+        String userType = SecurityContextUtil.getCurrentUserType();
+        
         ChatRequestDto request = new ChatRequestDto();
         request.setMessage(message);
         request.setConversationId(conversationId);
+        request.setUserId(userId);
+        request.setUserType(userType);
 
         return aiChatService.chatStream(request);
     }
