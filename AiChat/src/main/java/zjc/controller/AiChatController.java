@@ -7,9 +7,13 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import zjc.dto.ChatRequestDto;
 import zjc.dto.ChatResponseDto;
+import zjc.entity.ChatConversation;
+import zjc.entity.ChatMessage;
 import zjc.result.Result;
 import zjc.service.AiChatService;
 import zjc.utils.SecurityContextUtil;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -46,6 +50,25 @@ public class AiChatController {
         request.setUserType(userType);
 
         return aiChatService.chatStream(request);
+    }
+
+    /*
+    获取会话列表
+     */
+    @GetMapping("/conversation/list")
+    public Result<List<ChatConversation>> getConversationList() {
+        Long userId = SecurityContextUtil.getCurrentUserId();
+        log.info("获取会话列表请求: userId={}", userId);
+        return Result.success(aiChatService.getConversationList());
+    }
+
+    /*
+    获取会话消息列表
+     */
+    @GetMapping("/conversation/{conversationId}/messages")
+    public Result<List<ChatMessage>> getMessageList(@PathVariable Long conversationId) {
+        log.info("获取会话消息列表请求: conversationId={}", conversationId);
+        return Result.success(aiChatService.getMessageList(conversationId));
     }
 
     /*

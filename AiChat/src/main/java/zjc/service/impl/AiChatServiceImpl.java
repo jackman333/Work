@@ -13,6 +13,7 @@ import reactor.core.publisher.Flux;
 import zjc.dto.ChatRequestDto;
 import zjc.dto.ChatResponseDto;
 import zjc.entity.ChatConversation;
+import zjc.entity.ChatMessage;
 import zjc.enums.UserRoleEnum;
 import zjc.exception.BusinessException;
 import zjc.mapper.ChatConversationMapper;
@@ -82,7 +83,7 @@ public class AiChatServiceImpl implements AiChatService {
         // 保存对话记录
         conversationMemory.addMessage(conversationId, new UserMessage(request.getMessage()));
         conversationMemory.addMessage(conversationId, new AssistantMessage(response));
-//        conversationMemory.saveToDatabase(conversationId, request.getMessage(), response);
+        conversationMemory.saveToDatabase(conversationId, request.getMessage(), response);
         // 返回结果
         return ChatResponseDto.builder()
                 .conversationId(conversationId)
@@ -158,7 +159,7 @@ public class AiChatServiceImpl implements AiChatService {
         conversation.setCreateTime(LocalDateTime.now());
         conversation.setUpdateTime(LocalDateTime.now());
         //保存会话
-//        conversationMapper.insert(conversation);
+        conversationMapper.insert(conversation);
         return conversation.getId().toString();
     }
 
@@ -216,5 +217,31 @@ public class AiChatServiceImpl implements AiChatService {
         conversationMapper.deleteByUserId(userId);
         //清空缓存
         persistentConversationMemory.clearAllCache();
+    }
+
+    //获取会话列表
+    @Override
+    public List<ChatConversation> getConversationList() {
+        Long userId = SecurityContextUtil.getCurrentUserId();
+        List<ChatConversation> conversations = conversationMapper.selectByUserId(userId);
+        return conversations;
+    }
+
+    //获取会话消息列表
+    @Override
+    public List<ChatMessage> getMessageList(Long conversationId) {
+        Long userId = SecurityContextUtil.getCurrentUserId();
+        
+        ChatConversation conversation = conversationMapper.selectById(conversationId);
+        if (conversation == null) {
+            throw new BusinessException(404, "会话不存在");
+        }
+        
+        if (!conversation.getUserId().equals(userId)) {
+            throw new BusinessException(403, "无权查看此会话");
+        }
+        
+        List<ChatMessage> messages = chatMessageMapper.selectByConversationId(conversationId);
+        return messages;
     }
 }
