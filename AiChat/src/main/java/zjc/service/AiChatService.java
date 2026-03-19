@@ -9,4 +9,8 @@ public interface AiChatService {
     ChatResponseDto chat(ChatRequestDto request);
 
     Flux<String> chatStream(ChatRequestDto request);
+
+    void deleteConversation(Long conversationId);
+
+    void clearAllConversations();
 }

@@ -45,12 +45,11 @@ public class PersistentConversationMemory implements ConversationMemory {
     private static final String CACHE_PREFIX = "ai:memory:";
     private static final int DEFAULT_MAX_MESSAGES = 10;
     //内存存储
-    private final Map<String, List<Message>> localCache = new ConcurrentHashMap<>();
+//    private final Map<String, List<Message>> localCache = new ConcurrentHashMap<>();
 
     //添加会话消息
     @Override
     public void addMessage(String conversationId, Message message) {
-        if (cacheEnabled) {
             String key = getCacheKey(conversationId);
             // 从缓存中获取
             List<Message> history = getHistory(conversationId, Integer.MAX_VALUE);
@@ -61,24 +60,12 @@ public class PersistentConversationMemory implements ConversationMemory {
             }
             //缓存
             cacheToRedis(key, history);
-        } else {
-            //使用本地缓存
-            List<Message> history = localCache.computeIfAbsent(conversationId, 
-                k -> loadFromDatabase(conversationId));
-            history.add(message);
-
-            if (history.size() > DEFAULT_MAX_MESSAGES * 2) {
-                history = history.subList(history.size() - DEFAULT_MAX_MESSAGES, history.size());
-                localCache.put(conversationId, history);
-            }
-        }
     }
     //获取历史对话
     @Override
     public List<Message> getHistory(String conversationId, int maxMessages) {
         List<Message> history;
         //从缓存中获取
-        if (cacheEnabled) {
             String key = getCacheKey(conversationId);
             history = getFromRedis(key);
             // 缓存未命中，则从数据库中加载
@@ -86,11 +73,6 @@ public class PersistentConversationMemory implements ConversationMemory {
                 history = loadFromDatabase(conversationId);
                 cacheToRedis(key, history);
             }
-        } else {
-            //从本地缓存
-            history = localCache.computeIfAbsent(conversationId, 
-                k -> loadFromDatabase(conversationId));
-        }
         //截取指定长度
         int start = Math.max(0, history.size() - maxMessages);
         return new ArrayList<>(history.subList(start, history.size()));
@@ -101,8 +83,6 @@ public class PersistentConversationMemory implements ConversationMemory {
         if (cacheEnabled) {
             String key = getCacheKey(conversationId);
             cacheService.delete(key);
-        } else {
-            localCache.remove(conversationId);
         }
         log.info("已清除会话记忆: {}", conversationId);
     }
@@ -188,20 +168,6 @@ public class PersistentConversationMemory implements ConversationMemory {
             cacheService.set(key, json, Duration.ofHours(cacheTtlHours));
         } catch (JsonProcessingException e) {
             log.warn("序列化会话记忆失败: {}", e.getMessage());
-        }
-    }
-    //预加载会话记录
-    public void preloadConversation(String conversationId) {
-        if (cacheEnabled) {
-            String key = getCacheKey(conversationId);
-            if (!cacheService.hasKey(key)) {
-                List<Message> history = loadFromDatabase(conversationId);
-                cacheToRedis(key, history);
-            }
-        } else {
-            if (!localCache.containsKey(conversationId)) {
-                localCache.put(conversationId, loadFromDatabase(conversationId));
-            }
         }
     }
     //清空所有缓存

@@ -1,6 +1,7 @@
 package zjc.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import zjc.entity.ChatConversation;
@@ -32,4 +33,13 @@ public interface ChatConversationMapper extends BaseMapper<ChatConversation> {
      */
     @Select("SELECT * FROM chat_conversation WHERE conversation_no = #{conversationNo}")
     ChatConversation selectByConversationNo(String conversationNo);
+
+    /**
+     * 根据用户ID删除所有会话
+     * 
+     * @param userId 用户ID
+     * @return 删除的会话数量
+     */
+    @Delete("DELETE FROM chat_conversation WHERE user_id = #{userId}")
+    int deleteByUserId(Long userId);
 }

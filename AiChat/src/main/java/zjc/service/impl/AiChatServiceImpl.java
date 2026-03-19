@@ -14,8 +14,11 @@ import zjc.dto.ChatRequestDto;
 import zjc.dto.ChatResponseDto;
 import zjc.entity.ChatConversation;
 import zjc.enums.UserRoleEnum;
+import zjc.exception.BusinessException;
 import zjc.mapper.ChatConversationMapper;
+import zjc.mapper.ChatMessageMapper;
 import zjc.memory.ConversationMemory;
+import zjc.memory.PersistentConversationMemory;
 import zjc.rag.KnowledgeRetriever;
 import zjc.service.AiChatService;
 import zjc.service.PromptStrategy;
@@ -47,7 +50,9 @@ public class AiChatServiceImpl implements AiChatService {
     private final ChatClient chatClient;
     private final KnowledgeRetriever knowledgeRetriever;
     private final ConversationMemory conversationMemory;
+    private final PersistentConversationMemory persistentConversationMemory;
     private final ChatConversationMapper conversationMapper;
+    private final ChatMessageMapper chatMessageMapper;
     private final List<PromptStrategy> promptStrategies;
 
     private Map<UserRoleEnum, PromptStrategy> strategyMap;
@@ -153,7 +158,7 @@ public class AiChatServiceImpl implements AiChatService {
         conversation.setCreateTime(LocalDateTime.now());
         conversation.setUpdateTime(LocalDateTime.now());
         //保存会话
-        conversationMapper.insert(conversation);
+//        conversationMapper.insert(conversation);
         return conversation.getId().toString();
     }
 
@@ -171,5 +176,45 @@ public class AiChatServiceImpl implements AiChatService {
     //截取标题
     private String truncateTitle(String message) {
         return message.length() > 20 ? message.substring(0, 20) + "..." : message;
+    }
+
+    //删除单个会话
+    @Override
+    @Transactional
+    public void deleteConversation(Long conversationId) {
+        Long userId = SecurityContextUtil.getCurrentUserId();
+        
+        ChatConversation conversation = conversationMapper.selectById(conversationId);
+        if (conversation == null) {
+            throw new BusinessException(404, "会话不存在");
+        }
+        
+        if (!conversation.getUserId().equals(userId)) {
+            throw new BusinessException(403, "无权删除此会话");
+        }
+        //删除会话历史
+        conversationMemory.clearHistory(conversationId.toString());
+        //删除会话消息
+        chatMessageMapper.deleteByConversationId(conversationId);
+        //删除会话
+        conversationMapper.deleteById(conversationId);
+    }
+
+    //清空用户所有会话
+    @Override
+    @Transactional
+    public void clearAllConversations() {
+        Long userId = SecurityContextUtil.getCurrentUserId();
+        
+        List<ChatConversation> conversations = conversationMapper.selectByUserId(userId);
+        //todo 批量删除待优化
+        for (ChatConversation conversation : conversations) {
+            conversationMemory.clearHistory(conversation.getId().toString());
+            chatMessageMapper.deleteByConversationId(conversation.getId());
+        }
+        //删除会话
+        conversationMapper.deleteByUserId(userId);
+        //清空缓存
+        persistentConversationMemory.clearAllCache();
     }
 }

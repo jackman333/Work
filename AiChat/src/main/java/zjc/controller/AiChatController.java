@@ -47,4 +47,25 @@ public class AiChatController {
 
         return aiChatService.chatStream(request);
     }
+
+    /*
+    删除单个会话
+     */
+    @DeleteMapping("/conversation/{conversationId}")
+    public Result<Void> deleteConversation(@PathVariable Long conversationId) {
+        log.info("删除会话请求: conversationId={}", conversationId);
+        aiChatService.deleteConversation(conversationId);
+        return Result.success();
+    }
+
+    /*
+    清空用户所有会话
+     */
+    @DeleteMapping("/conversation/all")
+    public Result<Void> clearAllConversations() {
+        Long userId = SecurityContextUtil.getCurrentUserId();
+        log.info("清空所有会话请求: userId={}", userId);
+        aiChatService.clearAllConversations();
+        return Result.success();
+    }
 }
