@@ -7,6 +7,8 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
@@ -19,7 +21,6 @@ import zjc.exception.BusinessException;
 import zjc.mapper.ChatConversationMapper;
 import zjc.mapper.ChatMessageMapper;
 import zjc.memory.ConversationMemory;
-import zjc.memory.PersistentConversationMemory;
 import zjc.rag.KnowledgeRetriever;
 import zjc.service.AiChatService;
 import zjc.service.PromptStrategy;
@@ -30,6 +31,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -51,13 +54,14 @@ public class AiChatServiceImpl implements AiChatService {
     private final ChatClient chatClient;
     private final KnowledgeRetriever knowledgeRetriever;
     private final ConversationMemory conversationMemory;
-    private final PersistentConversationMemory persistentConversationMemory;
     private final ChatConversationMapper conversationMapper;
     private final ChatMessageMapper chatMessageMapper;
     private final List<PromptStrategy> promptStrategies;
 
     private Map<UserRoleEnum, PromptStrategy> strategyMap;
-
+    @Autowired
+    @Qualifier("aiTaskExecutor")
+    private Executor aiTaskExecutor;
     // 同步对话
     @Override
     @Transactional
@@ -68,12 +72,26 @@ public class AiChatServiceImpl implements AiChatService {
         // 获取提示词
         PromptStrategy strategy = getStrategy(userRole);
         String conversationId = getOrCreateConversationId(request, userRole, userId);
-        // 获取相关知识
-        String knowledge = knowledgeRetriever.retrieve(request.getMessage(), userRole);
+        //并行任务
+        //异步获取相关知识
+        CompletableFuture<String> ragFuture=CompletableFuture.supplyAsync(()->
+                knowledgeRetriever.retrieve(request.getMessage(), userRole),aiTaskExecutor
+        );
+        //异步获取会话历史
+        CompletableFuture<List<Message>> historyFuture=CompletableFuture.supplyAsync(()->
+                conversationMemory.getHistory(conversationId, 10),aiTaskExecutor
+        );
+        //等待任务全部完成
+        CompletableFuture.allOf(ragFuture,historyFuture).join();
+        String knowledge=ragFuture.join();
+        List<Message> history=historyFuture.join();
+        //同步获取
+//        String knowledge = knowledgeRetriever.retrieve(request.getMessage(), userRole);
         log.debug("RAG 检索结果: {}", knowledge != null ? "找到相关知识" : "未找到相关知识");
         // 构建 Prompt
         SystemMessage systemPrompt = strategy.buildSystemPrompt(knowledge);
-        List<Message> history = conversationMemory.getHistory(conversationId, 10);
+        //同步获取会话历史
+//        List<Message> history = conversationMemory.getHistory(conversationId, 10);
         List<Message> allMessages = buildMessages(systemPrompt, history, request.getMessage());
         // 调用 AI
         String response = chatClient.prompt()
@@ -216,7 +234,7 @@ public class AiChatServiceImpl implements AiChatService {
         //删除会话
         conversationMapper.deleteByUserId(userId);
         //清空缓存
-        persistentConversationMemory.clearAllCache();
+        conversationMemory.clearAllCache();
     }
 
     //获取会话列表

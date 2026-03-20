@@ -9,6 +9,7 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import zjc.entity.ChatMessage;
 import zjc.mapper.ChatMessageMapper;
@@ -43,7 +44,7 @@ public class PersistentConversationMemory implements ConversationMemory {
     private int maxMessages;
 
     private static final String CACHE_PREFIX = "ai:memory:";
-    private static final int DEFAULT_MAX_MESSAGES = 10;
+//    private static final int DEFAULT_MAX_MESSAGES = 10;
     //内存存储
 //    private final Map<String, List<Message>> localCache = new ConcurrentHashMap<>();
 
@@ -51,7 +52,7 @@ public class PersistentConversationMemory implements ConversationMemory {
     @Override
     public void addMessage(String conversationId, Message message) {
             String key = getCacheKey(conversationId);
-            // 从缓存中获取
+            //会话内容新增
             List<Message> history = getHistory(conversationId, Integer.MAX_VALUE);
             history.add(message);
             //会话长度超过限制，则截取最后几条
@@ -87,6 +88,7 @@ public class PersistentConversationMemory implements ConversationMemory {
         log.info("已清除会话记忆: {}", conversationId);
     }
     //持久化对话记录
+    @Async("aiTaskExecutor")    //异步执行
     @Override
     public void saveToDatabase(String conversationId, String userMessage, String assistantMessage) {
         LocalDateTime now = LocalDateTime.now();
@@ -171,6 +173,7 @@ public class PersistentConversationMemory implements ConversationMemory {
         }
     }
     //清空所有缓存
+    @Override
     public void clearAllCache() {
         cacheService.deleteByPattern(CACHE_PREFIX + "*");
         log.info("已清除所有会话记忆缓存");

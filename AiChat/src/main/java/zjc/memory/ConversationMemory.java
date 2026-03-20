@@ -13,4 +13,6 @@ public interface ConversationMemory {
     void clearHistory(String conversationId);
 
     void saveToDatabase(String conversationId, String userMessage, String assistantMessage);
+
+    void clearAllCache();
 }
