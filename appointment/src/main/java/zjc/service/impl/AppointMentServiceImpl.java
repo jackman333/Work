@@ -35,6 +35,8 @@ public class AppointMentServiceImpl implements AppointMentService {
     @Autowired
     private AppointmentLockImpl appointmentLock;
     @Autowired
+    private TimedLocalLockImpl timedLocalLock;
+    @Autowired
     private AppointmentStateMachine stateMachine;
 
     @Override
@@ -47,10 +49,15 @@ public class AppointMentServiceImpl implements AppointMentService {
                 result.getRecords()
         );
     }
-
+    //Redisson分布式锁
     @Override
     public Result AddRedissonLock(AppointmentDto appointmentDto) {
         return appointmentLock.AddRedissonLock(appointmentDto);
+    }
+    //本地锁
+    @Override
+    public Result AddLocalLock(AppointmentDto appointmentDto) {
+        return timedLocalLock.addLocalLock(appointmentDto);
     }
 
     @Transactional

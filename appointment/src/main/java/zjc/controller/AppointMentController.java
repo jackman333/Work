@@ -45,11 +45,19 @@ public class AppointMentController {
         }
         return Result.success(pageResult);
     }
-    //预约医生
-    @PostMapping("owner/add")
+    //预约医生（分布式锁）
+    @PostMapping("owner/add/redisson")
     @PreAuthorize("hasRole('ROLE_OWNER')")
     public Result AddAppointment(@Validated @RequestBody AppointmentDto appointmentDto) {
         Result result=appointMentService.AddRedissonLock(appointmentDto);
+        return result;
+    }
+    
+    //预约医生（本地锁）
+    @PostMapping("owner/add")
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    public Result AddAppointmentLocalLock(@Validated @RequestBody AppointmentDto appointmentDto) {
+        Result result=appointMentService.AddLocalLock(appointmentDto);
         return result;
     }
     //查看预约

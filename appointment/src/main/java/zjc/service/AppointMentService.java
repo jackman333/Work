@@ -13,6 +13,7 @@ public interface AppointMentService {
 
     PageResult<DoctorScheduleVo> listPage(LocalDate date, Integer pageNum, Integer pageSize);
     Result AddRedissonLock(AppointmentDto appointmentDto);
+    Result AddLocalLock(AppointmentDto appointmentDto);
     String addAppointment(AppointmentDto appointmentDto);
 
     Result GetMyAppointments(Integer pageNum, Integer pageSize);

@@ -50,10 +50,13 @@ public class AuthController {
     public Result<Map<String, Object>> UserLogin(@RequestBody LoginDto dto) throws JSONException {
         UserDetails user = userDetailsService.loadUserByUsername(dto.getUsername());
         if (!encoder.matches(dto.getPassword(), user.getPassword())) {
-            return Result.fail("密码错误");
+            return Result.fail("用户名或密码错误");
         }
 
-        //完整存储用户角色和权限
+        User user1 = userService.getByUsername(dto.getUsername());
+        user1.setLastLoginTime(LocalDateTime.now());
+        userService.update(user1);
+
         List<String> roles = new ArrayList<>();
         List<String> permissions = new ArrayList<>();
         user.getAuthorities().forEach(auth -> {
@@ -65,16 +68,7 @@ public class AuthController {
             }
         });
 
-        User user1 = userService.getByUsername(dto.getUsername());
-        if (user1 == null)
-        {
-            return Result.fail("用户不存在");
-        }
-        //更新最近登录时间
-        user1.setLastLoginTime(LocalDateTime.now());
-        userService.update(user1);
         String token = jwtUtil.createUserToken(user1.getId(), user1.getUsername(), roles, permissions);
-        //返回用户角色类型和token
         Map<String, Object> result = new HashMap<>();
         result.put("token", token);
         result.put("type", roles.get(0));
@@ -86,19 +80,13 @@ public class AuthController {
     public Result<Map<String, Object>> ownerLogin(@RequestBody PetOwnerDto dto) {
         UserDetails ownerdetails = ownerUserDetailsService.loadUserByUsername(dto.getUsername());
         if (!encoder.matches(dto.getPassword(), ownerdetails.getPassword())) {
-            return Result.fail("密码错误");
+            return Result.fail("用户名或密码错误");
         }
         PetOwner owner = ownerService.getByUsername(dto.getUsername());
-        if (owner == null)
-        {
-            return Result.fail("用户不存在");
-        }
-        //更新最近登录时间
         ownerService.updatelastLoginTime(owner);
         String token = jwtUtil.createOwnerToken(owner.getId(), owner.getUsername());
         Map<String, Object> result = new HashMap<>();
         result.put("token", token);
-        //获取主人角色
         List<String> roles = new ArrayList<>();
         ownerdetails.getAuthorities().forEach(auth -> {
             String authStr = auth.getAuthority();

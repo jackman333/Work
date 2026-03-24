@@ -2,6 +2,7 @@ package zjc.handler;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -25,6 +26,12 @@ public class GlobalExceptionHandler {
     public Result<Object> handleBusinessException(BusinessException e, HttpServletRequest request) {
         log.error("业务异常：请求路径{}，异常信息{}", request.getRequestURI(), e.getMessage(), e);
         return Result.fail(e.getCode(), e.getMessage());
+    }
+
+    @ExceptionHandler(UsernameNotFoundException.class)
+    public Result<Object> handleUsernameNotFoundException(UsernameNotFoundException e, HttpServletRequest request) {
+        log.warn("用户不存在：请求路径{}，异常信息{}", request.getRequestURI(), e.getMessage());
+        return Result.fail(401, "用户名或密码错误");
     }
     /**
      * 处理参数校验异常（@Valid/@Validated）
