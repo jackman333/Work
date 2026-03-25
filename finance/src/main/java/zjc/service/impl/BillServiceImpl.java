@@ -36,7 +36,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     private final InspectionTestSheetMapper inspectionTestSheetMapper;
     private final PetOwnerMapper petOwnerMapper;
     private final CacheService cacheService;
-
+    //创建收费单
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<String> createBillFromPrescription(Long prescriptionId) {

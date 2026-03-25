@@ -57,7 +57,7 @@ public class User {
     /**
      * 角色类型           后期加回来
      */
-//    private Object roleType;
+    private Object roleType;
 
     /**
      * 科室ID（医生专用）

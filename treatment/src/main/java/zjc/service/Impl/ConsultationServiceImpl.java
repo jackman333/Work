@@ -27,7 +27,6 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
     private ConsultationMapper consultationMapper;
     @Autowired
     private DoctorScheduleMapper doctorScheduleMapper;
-
     @Transactional
     @Override
     public Result add(ConsultationDto consultationDto) {

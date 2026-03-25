@@ -2,13 +2,18 @@ package zjc.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import zjc.Dto.UserAddDTO;
 import zjc.Vo.PageResult;
 import zjc.entity.DoctorSchedule;
 import zjc.entity.PetOwner;
 import zjc.entity.User;
+import zjc.exception.BusinessException;
 import zjc.mapper.UserMapper;
 import zjc.result.Result;
 import zjc.service.CacheService;
@@ -77,6 +82,27 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setCreateTime(LocalDateTime.now());
         user.setIs_deleted(0);
         UserMapper.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void addWithRole(UserAddDTO dto) {
+        User user = new User();
+        BeanUtils.copyProperties(dto, user);
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setStatus(1);
+        user.setCreateTime(LocalDateTime.now());
+        user.setIs_deleted(0);
+        UserMapper.save(user);
+        //添加角色
+        if (StringUtils.hasText(dto.getRoleType())) {
+            String roleCode = "ROLE_" + dto.getRoleType().toUpperCase();
+            Long roleId = UserMapper.selectRoleIdByCode(roleCode);
+            if (roleId == null) {
+                throw new BusinessException(400, "角色不存在: " + roleCode);
+            }
+            UserMapper.insertUserRole(user.getId(), roleId);
+        }
     }
 
     @Override

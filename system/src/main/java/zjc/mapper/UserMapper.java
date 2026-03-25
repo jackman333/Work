@@ -60,4 +60,10 @@ public interface UserMapper extends BaseMapper<User> {
     DoctorSchedule getScheduleList(DoctorSchedule doctorSchedule);
 
     Page<PetOwner> selectPetOwnerPageList(Page<PetOwner> page);
+
+    @Select("SELECT id FROM sys_role WHERE role_code = #{roleCode} AND is_deleted = 0")
+    Long selectRoleIdByCode(@Param("roleCode") String roleCode);
+
+    @Insert("INSERT INTO sys_user_role(user_id, role_id) VALUES(#{userId}, #{roleId})")
+    void insertUserRole(@Param("userId") Long userId, @Param("roleId") Long roleId);
 }

@@ -14,7 +14,7 @@ public interface OwnerMapper extends BaseMapper<PetOwner> {
 
     @Select("SELECT * FROM pet_owner WHERE id = #{id} AND is_deleted = 0")
     PetOwner selectById(@Param("id") Long id);
-
+    @Select("SELECT * FROM pet WHERE owner_id = #{userId} ORDER BY create_time DESC")
     Page<Pet> selectPageList(Page<Pet> page, @Param("userId") Long userId);
 
     @Update({
@@ -38,7 +38,11 @@ public interface OwnerMapper extends BaseMapper<PetOwner> {
             "</script>"
     })
     int updateById(PetOwner petOwner);
-
+    @Select("SELECT appointment_no, appointment_date, a.status, p.pet_name, s.real_name, a.time_slot \n" +
+            "        FROM appointment a \n" +
+            "        LEFT JOIN pet p ON a.pet_id = p.id \n" +
+            "        LEFT JOIN sys_user s ON a.doctor_id = s.id \n" +
+            "        WHERE a.owner_id = #{userId}")
     Page<AppointmentVo> getAppointments(Page<AppointmentVo> page, @Param("userId") Long userId);
 
     @Select("SELECT COUNT(*) FROM appointment WHERE owner_id = #{userId} AND status = 'CONFIRMED'")

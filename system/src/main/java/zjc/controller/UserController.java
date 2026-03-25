@@ -3,6 +3,7 @@ package zjc.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import zjc.Dto.UserAddDTO;
 import zjc.Vo.PageResult;
 import zjc.annotation.Log;
 import zjc.entity.PetOwner;
@@ -12,25 +13,17 @@ import zjc.entity.User;
 import zjc.result.Result;
 import zjc.utils.SecurityContextUtil;
 
-/*
-管理员及员工操作
- */
 @RestController
 @RequestMapping("/user")
 public class UserController {
     @Autowired
     private UserService userService;
 
-    /*
-    管理员操作
-     */
-
-    //新增员工
     @Log(operation = "新增员工")
     @PreAuthorize("hasAuthority('sys:user:add')")
     @PostMapping("add")
-    public Result<User> add(@RequestBody User user) {
-        userService.add(user);
+    public Result<User> add(@RequestBody UserAddDTO dto) {
+        userService.addWithRole(dto);
         return Result.success();
     }
 
@@ -83,10 +76,8 @@ public class UserController {
         }
         return Result.fail("修改失败，请检查用户ID是否存在");
     }
-
-    /**
-     * 删除用户（逻辑删除）
-     * DELETE请求：/user/{id}
+    /*
+    删除用户（逻辑删除）
      */
     @Log(operation = "删除用户")
     @PreAuthorize("hasAuthority('sys:user:delete')")

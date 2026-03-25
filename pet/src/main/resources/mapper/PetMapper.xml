@@ -33,19 +33,6 @@
         insert into pet_vaccine_record (pet_id,vaccine_name,vaccine_batch,vaccinate_date,next_due_date,vaccinated_by,hospital_name,certificate_no,status,create_time)
         values (#{petId},#{vaccineName} ,#{vaccineBatch},#{vaccinateDate} ,#{nextDueDate},#{vaccinatedBy},#{hospitalName},#{certificateNo},#{status},#{createTime})
     </insert>
-
-    <select id="selectPageList" resultType="zjc.entity.Pet">
-        SELECT * FROM pet WHERE owner_id = #{userId} ORDER BY create_time DESC
-    </select>
-
-    <select id="getAppointments" resultType="zjc.entity.AppointmentVo">
-        SELECT appointment_no, appointment_date, a.status, p.pet_name, s.real_name, a.time_slot 
-        FROM appointment a 
-        LEFT JOIN pet p ON a.pet_id = p.id 
-        LEFT JOIN sys_user s ON a.doctor_id = s.id 
-        WHERE a.owner_id = #{userId}
-    </select>
-
     <select id="getByPetId" resultType="zjc.entity.PetVaccineRecord">
         SELECT * FROM pet_vaccine_record WHERE pet_id = #{petId}
     </select>
