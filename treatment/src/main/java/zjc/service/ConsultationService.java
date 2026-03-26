@@ -4,15 +4,15 @@ import zjc.dto.ConsultationDto;
 import zjc.entity.Consultation;
 import com.baomidou.mybatisplus.extension.service.IService;
 import zjc.result.Result;
+import zjc.vo.ConsultationListVo;
+import zjc.vo.OwnerWithPetsVo;
+import zjc.Vo.PageResult;
 
-/**
-* @author jack'man
-* @description 针对表【consultation(就诊记录表)】的数据库操作Service
-* @createDate 2026-02-14 15:39:48
-*/
 public interface ConsultationService extends IService<Consultation> {
 
     Result add(ConsultationDto consultationDto);
+
+    OwnerWithPetsVo getOwnerWithPetsByUsername(String username);
 
     Result addnoap(ConsultationDto consultationDto);
 
@@ -20,4 +20,6 @@ public interface ConsultationService extends IService<Consultation> {
     void UpdateStatus(Long consultationId);
 
     Result selectfinishtoday();
+
+    PageResult<ConsultationListVo> getOwnerConsultationList(Integer pageNum, Integer pageSize);
 }

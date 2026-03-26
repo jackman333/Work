@@ -26,43 +26,36 @@ public class FinanceController {
     @Autowired
     private IncomeStatsService incomeStatsService;
 
-    /*
-    * 创建账单
-     */
     @PreAuthorize("hasRole('ROLE_NURSE')")
-    @PostMapping("/bill/from-prescription/{id}")
-    public Result<String> create(@PathVariable("id") Long prescriptionId) {
-        return billService.createBillFromPrescription(prescriptionId);
+    @PostMapping("/bill/from-prescription/{consultationNo}")
+    public Result<String> create(@PathVariable("consultationNo") String consultationNo) {
+        return billService.createBillFromPrescription(consultationNo);
     }
-    /*
-    * 结算账单
-     */
+
     @PreAuthorize("hasRole('ROLE_NURSE')")
     @PostMapping("/bill/settle")
     public Result<Void> settle(@RequestBody SettleBillDto dto) {
         return billService.settleBill(dto);
     }
-    /*
-    * 账单详情
-     */
+
     @PreAuthorize("hasAnyRole('ROLE_NURSE','ROLE_OWNER')")
-    @GetMapping("/bill/{id}")
-    public Result<BillDetailVo> detail(@PathVariable("id") Long billId) {
-        return billService.getBillDetail(billId);
+    @GetMapping("/bill/{billNo}")
+    public Result<BillDetailVo> detail(@PathVariable("billNo") String billNo) {
+        return billService.getBillDetail(billNo);
     }
 
-    /*
-    * 收益统计
-     */
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @GetMapping("/bill/consultation/{consultationNo}")
+    public Result<BillDetailVo> getByConsultationNo(@PathVariable("consultationNo") String consultationNo) {
+        return billService.getBillByConsultationNo(consultationNo);
+    }
+
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/stats/overview")
     public Result<IncomeOverviewVo> overview() {
         return Result.success(incomeStatsService.getOverview());
     }
 
-    /*
-    * 收益趋势
-     */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/stats/trend")
     public Result<List<IncomeTrendVo>> trend(
@@ -71,27 +64,18 @@ public class FinanceController {
         return Result.success(incomeStatsService.getTrend(startDate, endDate));
     }
 
-    /*
-    * 收益组成
-     */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/stats/composition")
     public Result<List<IncomeCompositionVo>> composition() {
         return Result.success(incomeStatsService.getComposition());
     }
 
-    /*
-    * 缴费方式统计
-     */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/stats/payment-method")
     public Result<List<PaymentMethodVo>> paymentMethod() {
         return Result.success(incomeStatsService.getPaymentMethodStats());
     }
 
-    /*
-    护士查询今日未收费订单数
-     */
     @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("nurse/get/todaywait")
     public Result getTodayWait() {

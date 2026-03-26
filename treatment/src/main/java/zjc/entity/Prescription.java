@@ -54,7 +54,7 @@ public class Prescription {
     /**
      * 状态
      */
-    private Object status;
+    private String status;
 
     /**
      * 用药嘱托

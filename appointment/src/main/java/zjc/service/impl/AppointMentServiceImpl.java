@@ -73,7 +73,7 @@ public class AppointMentServiceImpl implements AppointMentService {
         String status=AppointmentMapper.selectbydoctorid(appointment.getDoctorId(),appointment.getScheduleId());
         if (!"AVAILABLE".equals(status))
         {
-            throw new RuntimeException("医生状态异常或预约已满");
+            throw new BusinessException(400,"医生状态异常或预约已满");
         }
         appointment.setStatus(AppointmentStatus.PENDING);
         int insertResult=AppointmentMapper.addAppointment(appointment);
@@ -83,7 +83,7 @@ public class AppointMentServiceImpl implements AppointMentService {
         int updateres=AppointmentMapper.updateSchedule(appointment.getScheduleId());
         if (updateres!=1)
         {
-            throw new RuntimeException("号源已被约满，预约失败");
+            throw new BusinessException(400,"号源已被约满，预约失败");
         }
         return appointmentNo;
     }
@@ -107,7 +107,7 @@ public class AppointMentServiceImpl implements AppointMentService {
             );
             if (pageResult.getList().isEmpty())
             {
-                throw new RuntimeException("没有预约记录");
+                throw new BusinessException(400,"没有预约记录");
             }
             return Result.success(pageResult);
         }catch (Exception e)

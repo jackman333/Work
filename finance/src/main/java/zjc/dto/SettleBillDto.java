@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @Data
 public class SettleBillDto {
-    private Long billId;
+    private String billNo;
     private BigDecimal discountAmount;
     private PaymentMethodEnum paymentMethod;
     private String remark;

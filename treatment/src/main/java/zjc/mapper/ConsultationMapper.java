@@ -2,11 +2,13 @@ package zjc.mapper;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import zjc.entity.Appointment;
 import zjc.entity.Consultation;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import zjc.vo.ConsultationListVo;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -15,6 +17,22 @@ import java.util.List;
 public interface ConsultationMapper extends BaseMapper<Consultation> {
 
     Appointment getByAppointmentNo(String appointmentNo);
+
+    @Select("SELECT * FROM consultation WHERE consultation_no = #{consultationNo}")
+    Consultation selectByConsultationNo(String consultationNo);
+
+    @Select("SELECT c.consultation_no, p.pet_name, u.real_name as doctor_name, c.visit_date, c.status, " +
+            "c.diagnosis_result, " +
+            "CASE WHEN pr.id IS NOT NULL THEN 1 ELSE 0 END as has_prescription, " +
+            "CASE WHEN its.id IS NOT NULL THEN 1 ELSE 0 END as has_test_sheet " +
+            "FROM consultation c " +
+            "LEFT JOIN pet p ON c.pet_id = p.id " +
+            "LEFT JOIN sys_user u ON c.doctor_id = u.id " +
+            "LEFT JOIN prescription pr ON c.id = pr.consultation_id " +
+            "LEFT JOIN inspection_test_sheet its ON c.id = its.consultation_id " +
+            "WHERE c.owner_id = #{ownerId} " +
+            "ORDER BY c.visit_date DESC")
+    Page<ConsultationListVo> selectByOwnerId(Page<ConsultationListVo> page, @Param("ownerId") Long ownerId);
 
     @Update("update appointment set status='COMPLETED' where id=#{appointmentId}")
     void updateapstatus(Long appointmentId);

@@ -126,31 +126,30 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
         Medicine medicine = inventoryMapper.getById(medicineId);
         return medicine;
     }
-    /*
-    药品入库
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<Long> inbound(InventoryInboundDTO dto) {
-        /*
-        参数校验
-         */
         if (dto.getQuantity() == null || dto.getQuantity() <= 0) {
             return Result.fail("入库数量必须大于0");
         }
-        if (dto.getMedicineId() == null) {
-            return Result.fail("药品ID不能为空");
+        if (dto.getMedicineCode() == null || dto.getMedicineCode().isEmpty()) {
+            return Result.fail("药品编码不能为空");
         }
-        //生成批次号
+
+        Long medicineId = inventoryMapper.selectMedicineIdByCode(dto.getMedicineCode());
+        if (medicineId == null) {
+            return Result.fail("药品不存在，编码：" + dto.getMedicineCode());
+        }
+
         String batchNo = OrderNoGenerator.generate("BNV");
 
-        Inventory exists = inventoryMapper.selectByMedicineAndBatch(dto.getMedicineId(),batchNo);
+        Inventory exists = inventoryMapper.selectByMedicineAndBatch(medicineId, batchNo);
         if (exists != null) {
             return Result.fail("该药品批次号已存在");
         }
-        //插入库存主表
+
         Inventory inventory = new Inventory();
-        inventory.setMedicineId(dto.getMedicineId());
+        inventory.setMedicineId(medicineId);
         inventory.setBatchNo(batchNo);
         inventory.setSupplierId(dto.getSupplierId());
         inventory.setQuantity(dto.getQuantity());
@@ -163,11 +162,9 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
         inventory.setUpdateTime(LocalDateTime.now());
         inventoryMapper.insert(inventory);
 
-
-        // 记录库存流水
         InventoryRecord record = new InventoryRecord();
         record.setRecordType("INBOUND");
-        record.setMedicineId(dto.getMedicineId());
+        record.setMedicineId(medicineId);
         record.setBatchId(inventory.getId());
         record.setQuantity(dto.getQuantity());
         record.setBeforeStock(0);

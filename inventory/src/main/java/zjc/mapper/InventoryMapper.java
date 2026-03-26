@@ -31,8 +31,13 @@ public interface InventoryMapper extends BaseMapper<Inventory> {
             "AND quantity >= #{deductQuantity} ")
     int deductStock(@Param("inventoryId") Long inventoryId,
                     @Param("deductQuantity") Integer deductQuantity);
+
     @Select("SELECT medicine_name,specification FROM medicine WHERE id = #{medicineId}")
     Medicine getById(Long medicineId);
+
+    @Select("SELECT id FROM medicine WHERE medicine_code = #{medicineCode}")
+    Long selectMedicineIdByCode(@Param("medicineCode") String medicineCode);
+
     @Select("SELECT * FROM inventory WHERE medicine_id = #{medicineId} AND batch_no = #{batchNo} LIMIT 1")
     Inventory selectByMedicineAndBatch(@Param("medicineId") Long medicineId, @Param("batchNo") String batchNo);
 

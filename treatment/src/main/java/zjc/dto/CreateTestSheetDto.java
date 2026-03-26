@@ -6,7 +6,7 @@ import java.util.List;
 
 @Data
 public class CreateTestSheetDto {
-    private Long consultationId;
+    private String consultationNo;
     private List<ItemList> items;
 
     @Data

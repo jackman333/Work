@@ -9,16 +9,24 @@ import zjc.Vo.PageResult;
 import zjc.dto.ConsultationDto;
 import zjc.entity.Appointment;
 import zjc.entity.Consultation;
+import zjc.entity.Pet;
+import zjc.entity.PetOwner;
+import zjc.exception.BusinessException;
 import zjc.mapper.ConsultationMapper;
 import zjc.mapper.DoctorScheduleMapper;
+import zjc.Mapper.OwnerMapper;
 import zjc.result.Result;
 import zjc.service.ConsultationService;
 import org.springframework.stereotype.Service;
 import zjc.utils.OrderNoGenerator;
 import zjc.utils.SecurityContextUtil;
+import zjc.vo.ConsultationListVo;
+import zjc.vo.OwnerWithPetsVo;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Consultation>
@@ -27,6 +35,9 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
     private ConsultationMapper consultationMapper;
     @Autowired
     private DoctorScheduleMapper doctorScheduleMapper;
+    @Autowired
+    private OwnerMapper ownerMapper;
+    //有预约创建就诊记录
     @Transactional
     @Override
     public Result add(ConsultationDto consultationDto) {
@@ -58,6 +69,30 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
         return Result.success();
     }
 
+    @Override
+    public OwnerWithPetsVo getOwnerWithPetsByUsername(String username) {
+        PetOwner owner = ownerMapper.selectByUsername(username);
+        if (owner == null) {
+            throw new BusinessException(400, "宠物主人不存在: " + username);
+        }
+
+        List<Pet> pets = ownerMapper.selectPetListByOwnerId(owner.getId());
+
+        OwnerWithPetsVo result = new OwnerWithPetsVo();
+        result.setOwnerId(owner.getId());
+        result.setOwnerName(owner.getRealName());
+
+        List<OwnerWithPetsVo.PetInfo> petInfos = pets.stream().map(pet -> {
+            OwnerWithPetsVo.PetInfo info = new OwnerWithPetsVo.PetInfo();
+            info.setPetId(pet.getId());
+            info.setPetName(pet.getPetName());
+            return info;
+        }).collect(Collectors.toList());
+
+        result.setPets(petInfos);
+        return result;
+    }
+
     @Transactional
     @Override
     public Result addnoap(ConsultationDto consultationDto) {
@@ -74,7 +109,7 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
             String status = doctorScheduleMapper.selectStatusForUpdate(
                     consultationDto.getDoctorId(), consultationDto.getScheduleId());
             if (!"AVAILABLE".equals(status)) {
-                throw new RuntimeException("医生状态异常或可接诊数已满");
+                throw new BusinessException(400,"医生状态异常或可接诊数已满");
             }
 
             consultation.setVisitDate(LocalDate.now());
@@ -91,7 +126,7 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
         }
         return Result.success();
     }
-
+    //医生初步诊断
     @Override
     public Result treat(Consultation  consultation) {
         try {
@@ -129,6 +164,17 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
             log.error("就诊记录查询失败: "+e.getMessage());
             return Result.fail("就诊记录查询失败");
         }
+    }
+    //宠物主人查询
+    @Override
+    public PageResult<ConsultationListVo> getOwnerConsultationList(Integer pageNum, Integer pageSize) {
+        Long ownerId = SecurityContextUtil.getCurrentUserId();
+        Page<ConsultationListVo> page = new Page<>(pageNum, pageSize);
+        Page<ConsultationListVo> result = consultationMapper.selectByOwnerId(page, ownerId);
+        return new PageResult<>(
+                result.getTotal(),
+                (int) result.getPages(),
+                result.getRecords());
     }
 }
 

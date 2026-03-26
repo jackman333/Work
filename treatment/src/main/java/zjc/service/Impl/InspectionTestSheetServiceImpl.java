@@ -4,8 +4,11 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import zjc.dto.CreateTestSheetDto;
 import zjc.entity.*;
+import zjc.exception.BusinessException;
+import zjc.mapper.ConsultationMapper;
 import zjc.mapper.InspectionCategoryMapper;
 import zjc.mapper.InspectionItemDetailMapper;
 import zjc.mapper.InspectionPriceMapper;
@@ -44,6 +47,8 @@ public class InspectionTestSheetServiceImpl extends ServiceImpl<InspectionTestSh
     private InspectionCategoryMapper categoryMapper;
     @Autowired
     private ConsultationService consultationService;
+    @Autowired
+    private ConsultationMapper consultationMapper;
 
 
     /*
@@ -77,20 +82,18 @@ public class InspectionTestSheetServiceImpl extends ServiceImpl<InspectionTestSh
      */
     @Transactional
     public CreateTestSheetVo createInspectionSheet(CreateTestSheetDto createTestSheetDto) {
-        // 1. 生成单号
-        String sheetNo = OrderNoGenerator.generate("INS");
+        String sheetNo = generateSheetNo();
 
-        // 2. 创建主表（先不填分类和金额）
+        Consultation consultation = consultationMapper.selectByConsultationNo(createTestSheetDto.getConsultationNo());
+        if (consultation == null) {
+            throw new BusinessException(400, "就诊记录不存在: " + createTestSheetDto.getConsultationNo());
+        }
+
         InspectionTestSheet sheet = new InspectionTestSheet();
         sheet.setSheetNo(sheetNo);
-        sheet.setConsultationId(createTestSheetDto.getConsultationId());
-        // 获取宠物ID和医生ID
-        Consultation consultation = consultationService.getById(createTestSheetDto.getConsultationId());
-        Long petId = consultation.getPetId();
-        Long doctorId = consultation.getDoctorId();
-
-        sheet.setPetId(petId);
-        sheet.setDoctorId(doctorId);
+        sheet.setConsultationId(consultation.getId());
+        sheet.setPetId(consultation.getPetId());
+        sheet.setDoctorId(consultation.getDoctorId());
         sheet.setStatus("PENDING");
         sheet.setTotalAmount(BigDecimal.ZERO);
         sheetMapper.insert(sheet);
@@ -164,20 +167,21 @@ public class InspectionTestSheetServiceImpl extends ServiceImpl<InspectionTestSh
         return response;
     }
 
-    /*
-     * 查询检验单
-     */
-    public CreateTestSheetVo getSheetDetail(Long sheetId) {
-        InspectionTestSheet sheet = sheetMapper.selectById(sheetId);
-        if (sheet == null) {
-            throw new RuntimeException("检验单不存在");
+    public CreateTestSheetVo getSheetDetail(String consultationNo) {
+        Consultation consultation = consultationMapper.selectByConsultationNo(consultationNo);
+        if (consultation == null) {
+            throw new BusinessException(400, "就诊记录不存在: " + consultationNo);
         }
-        // 查询明细
+
+        InspectionTestSheet sheet = sheetMapper.selectByConsultationId(consultation.getId());
+        if (sheet == null) {
+            throw new BusinessException(400, "该就诊记录无检验单");
+        }
+
         LambdaQueryWrapper<InspectionItemDetail> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(InspectionItemDetail::getSheetId, sheetId);
+        wrapper.eq(InspectionItemDetail::getSheetId, sheet.getId());
         List<InspectionItemDetail> details = detailMapper.selectList(wrapper);
 
-        // 组装响应
         CreateTestSheetVo response = new CreateTestSheetVo();
         response.setSheetId(sheet.getId());
         response.setSheetNo(sheet.getSheetNo());

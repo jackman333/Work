@@ -36,32 +36,31 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     private final InspectionTestSheetMapper inspectionTestSheetMapper;
     private final PetOwnerMapper petOwnerMapper;
     private final CacheService cacheService;
-    //创建收费单
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Result<String> createBillFromPrescription(Long prescriptionId) {
+    public Result<String> createBillFromPrescription(String consultationNo) {
         try {
-            Prescription prescription = prescriptionMapper.selectById(prescriptionId);
-            if (prescription == null) {
-                return Result.fail("处方不存在");
-            }
-            Consultation consultation = consultationMapper.selectById(prescription.getConsultationId());
+            Consultation consultation = consultationMapper.selectByConsultationNo(consultationNo);
             if (consultation == null) {
-                return Result.fail("就诊记录不存在");
+                return Result.fail("就诊记录不存在: " + consultationNo);
             }
+
+            Prescription prescription = prescriptionMapper.selectByConsultationId(consultation.getId());
+            if (prescription == null) {
+                return Result.fail("该就诊记录无处方");
+            }
+
             List<PrescriptionItem> items = prescriptionItemMapper.selectList(
                     new QueryWrapper<PrescriptionItem>()
-                            .eq("prescription_id", prescriptionId)
+                            .eq("prescription_id", prescription.getId())
             );
             if (items == null || items.isEmpty()) {
                 return Result.fail("处方明细为空");
             }
-            // 计算处方总金额
             BigDecimal PrescriptionAmount = items.stream()
                     .map(PrescriptionItem::getTotalPrice)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
-            // 检查检验
-            BigDecimal CheckAmount =inspectionTestSheetMapper.selectbycid(prescription.getConsultationId());
+            BigDecimal CheckAmount =inspectionTestSheetMapper.selectbycid(consultation.getId());
             if (CheckAmount==null)
                 CheckAmount=BigDecimal.ZERO;
             BigDecimal totalAmount=PrescriptionAmount.add(CheckAmount);
@@ -70,11 +69,10 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
 
             Bill bill = new Bill();
             bill.setBillNo(billNo);
-            bill.setConsultationId(prescription.getConsultationId());
+            bill.setConsultationId(consultation.getId());
             bill.setOwnerId(consultation.getOwnerId());
             bill.setPetId(consultation.getPetId());
             bill.setTotalAmount(totalAmount);
-            // 会员等级优惠
             String memberlevel=petOwnerMapper.selectById(consultation.getOwnerId()).getMemberlevel();
             if (memberlevel.equals("VIP"))
             {
@@ -96,7 +94,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
             billItem.setBillId(bill.getId());
             billItem.setItemType("ALL");
             billItem.setItemName("总计费用");
-            billItem.setRelatedId(prescriptionId);
+            billItem.setRelatedId(prescription.getId());
             billItem.setUnitPrice(totalAmount);
             billItem.setQuantity(1);
             billItem.setTotalPrice(totalAmount);
@@ -124,9 +122,9 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<Void> settleBill(SettleBillDto dto) {
-        Bill bill = billMapper.selectById(dto.getBillId());
+        Bill bill = billMapper.selectByBillNo(dto.getBillNo());
         if (bill == null) {
-            return Result.fail("收费单不存在");
+            return Result.fail("收费单不存在: " + dto.getBillNo());
         }
         if (bill.getPaymentStatus().equals("PAID")) {
             return Result.fail("该收费单已结算");
@@ -155,14 +153,41 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     }
 
     @Override
-    public Result<BillDetailVo> getBillDetail(Long billId) {
-        Bill bill = billMapper.selectById(billId);
+    public Result<BillDetailVo> getBillDetail(String billNo) {
+        Bill bill = billMapper.selectByBillNo(billNo);
         if (bill == null) {
-            return Result.fail("收费单不存在");
+            return Result.fail("收费单不存在: " + billNo);
         }
         List<BillItem> items = billItemMapper.selectList(
                 new QueryWrapper<BillItem>()
-                .eq("bill_id", billId));
+                .eq("bill_id", bill.getId()));
+        BillDetailVo vo = new BillDetailVo();
+        vo.setBill(bill);
+        vo.setItems(items);
+        return Result.success(vo);
+    }
+
+    @Override
+    public Result<BillDetailVo> getBillByConsultationNo(String consultationNo) {
+        Long ownerId = SecurityContextUtil.getCurrentUserId();
+        
+        Consultation consultation = consultationMapper.selectByConsultationNo(consultationNo);
+        if (consultation == null) {
+            return Result.fail("就诊记录不存在: " + consultationNo);
+        }
+        
+        if (!consultation.getOwnerId().equals(ownerId)) {
+            return Result.fail("无权查看此账单");
+        }
+
+        Bill bill = billMapper.selectByConsultationId(consultation.getId());
+        if (bill == null) {
+            return Result.fail("该就诊记录无账单");
+        }
+
+        List<BillItem> items = billItemMapper.selectList(
+                new QueryWrapper<BillItem>()
+                .eq("bill_id", bill.getId()));
         BillDetailVo vo = new BillDetailVo();
         vo.setBill(bill);
         vo.setItems(items);

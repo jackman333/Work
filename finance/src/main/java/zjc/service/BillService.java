@@ -6,9 +6,10 @@ import zjc.vo.BillDetailVo;
 import zjc.dto.SettleBillDto;
 
 public interface BillService {
-    Result<String> createBillFromPrescription(Long prescriptionId);
+    Result<String> createBillFromPrescription(String consultationNo);
     Result<Void> settleBill(SettleBillDto dto);
-    Result<BillDetailVo> getBillDetail(Long billId);
+    Result<BillDetailVo> getBillDetail(String billNo);
+    Result<BillDetailVo> getBillByConsultationNo(String consultationNo);
 
     PageResult getTodayWaitBill();
 }

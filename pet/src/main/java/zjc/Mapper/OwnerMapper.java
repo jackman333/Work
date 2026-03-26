@@ -14,6 +14,13 @@ public interface OwnerMapper extends BaseMapper<PetOwner> {
 
     @Select("SELECT * FROM pet_owner WHERE id = #{id} AND is_deleted = 0")
     PetOwner selectById(@Param("id") Long id);
+
+    @Select("SELECT * FROM pet_owner WHERE username = #{username} AND is_deleted = 0")
+    PetOwner selectByUsername(@Param("username") String username);
+
+    @Select("SELECT * FROM pet WHERE owner_id = #{ownerId} ORDER BY create_time DESC")
+    List<Pet> selectPetListByOwnerId(@Param("ownerId") Long ownerId);
+
     @Select("SELECT * FROM pet WHERE owner_id = #{userId} ORDER BY create_time DESC")
     Page<Pet> selectPageList(Page<Pet> page, @Param("userId") Long userId);
 

@@ -3,18 +3,22 @@ package zjc.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import zjc.Vo.PageResult;
 import zjc.dto.ConsultationDto;
 import zjc.dto.CreateTestSheetDto;
+import zjc.dto.MedicalRecordDTO;
 import zjc.dto.PrescriptionDTO;
 import zjc.entity.Consultation;
-import zjc.entity.MedicalRecord;
 import zjc.result.Result;
 import zjc.service.ConsultationService;
 import zjc.service.InspectionTestSheetService;
 import zjc.service.MedicalRecordService;
 import zjc.service.PrescriptionService;
 import zjc.vo.CategoryOptionVo;
+import zjc.vo.ConsultationListVo;
 import zjc.vo.CreateTestSheetVo;
+import zjc.vo.OwnerWithPetsVo;
+import zjc.vo.PrescriptionDetailVo;
 import zjc.vo.PriceItemOptionVo;
 
 import java.util.List;
@@ -30,30 +34,39 @@ public class TreatmentController {
     private MedicalRecordService medicalRecordService;
     @Autowired
     private PrescriptionService prescriptionService;
-    /*
-    创建就诊记录
-     */
-    //有预约
+
     @PreAuthorize("hasRole('ROLE_NURSE')")
     @PostMapping("/add")
-    public Result add(@RequestBody ConsultationDto  consultationDto){
-        Result result=consultationService.add(consultationDto);
-        return result;
+    public Result add(@RequestBody ConsultationDto consultationDto){
+        return consultationService.add(consultationDto);
     }
-    //无预约
+
+    @PreAuthorize("hasRole('ROLE_NURSE')")
+    @GetMapping("/owner/pets")
+    public Result<OwnerWithPetsVo> getOwnerWithPets(@RequestParam String username) {
+        return Result.success(consultationService.getOwnerWithPetsByUsername(username));
+    }
+
     @PreAuthorize("hasRole('ROLE_NURSE')")
     @PostMapping("/noap/add")
-    public Result noapadd(@RequestBody ConsultationDto  consultationDto){
-        Result result=consultationService.addnoap(consultationDto);
-        return result;
+    public Result noapadd(@RequestBody ConsultationDto consultationDto){
+        return consultationService.addnoap(consultationDto);
     }
 
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @GetMapping("/owner/consultations")
+    public Result<PageResult<ConsultationListVo>> getOwnerConsultations(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        return Result.success(consultationService.getOwnerConsultationList(pageNum, pageSize));
+    }
 
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @GetMapping("/owner/prescription/{consultationNo}")
+    public Result<PrescriptionDetailVo> getPrescription(@PathVariable String consultationNo) {
+        return Result.success(prescriptionService.getPrescriptionByConsultationNo(consultationNo));
+    }
 
-
-    /*
-    医生诊疗
-     */
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @PostMapping("/firsttreat")
     public Result startTreat(@RequestBody Consultation  consultation){
@@ -61,22 +74,16 @@ public class TreatmentController {
         return result;
     }
 
-
-     /*
-    开具检验单
-     */
-
-    //查看分类
     @GetMapping("/sheet/gettypes")
     public Result<List<CategoryOptionVo>> getCategories() {
         return Result.success(inspectionTestSheetService.getCategoryOptions());
     }
-    //获取项目
+
     @GetMapping("/sheet/getitems")
     public Result<List<PriceItemOptionVo>> getItems(@RequestParam String categoryCode) {
         return Result.success(inspectionTestSheetService.getItemOptions(categoryCode));
     }
-    //创建检验单
+
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @PostMapping("/sheet/createcheck")
     public Result<CreateTestSheetVo> check(@RequestBody CreateTestSheetDto createTestSheetDto ){
@@ -84,26 +91,17 @@ public class TreatmentController {
         return Result.success(result);
     }
 
-
-    //查询检验单详情
-    @GetMapping("/sheet/{id}")
-    public Result<CreateTestSheetVo> getSheet(@PathVariable Long id) {
-        return Result.success(inspectionTestSheetService.getSheetDetail(id));
+    @GetMapping("/sheet/{consultationNo}")
+    public Result<CreateTestSheetVo> getSheet(@PathVariable String consultationNo) {
+        return Result.success(inspectionTestSheetService.getSheetDetail(consultationNo));
     }
 
-    /*
-    上传电子病例
-     */
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @PostMapping("/uploarecord")
-    public Result uploarecord(@RequestBody MedicalRecord medicalRecord){
-        Result result=medicalRecordService.uploarecord(medicalRecord);
-        return result;
+    public Result uploarecord(@RequestBody MedicalRecordDTO dto){
+        return medicalRecordService.uploarecord(dto);
     }
 
-    /*
-    开具处方
-     */
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @PostMapping("/prescription")
     public Result prescription(@RequestBody PrescriptionDTO dto){
@@ -111,12 +109,6 @@ public class TreatmentController {
         return result;
     }
 
-
-    /*
-    医生工作台统计
-     */
-
-    //医生查看完成诊疗数
     @PreAuthorize("hasRole('ROLE_DOCTOR')")
     @GetMapping("doctor/get/finish")
     public Result<Integer> getFinishToday(){
