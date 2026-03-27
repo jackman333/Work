@@ -6,7 +6,10 @@ import org.apache.ibatis.annotations.*;
 import zjc.entity.DoctorSchedule;
 import zjc.entity.PetOwner;
 import zjc.entity.User;
+import zjc.vo.DoctorSimpleVo;
+import zjc.vo.ScheduleListVo;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Mapper
@@ -66,4 +69,32 @@ public interface UserMapper extends BaseMapper<User> {
 
     @Insert("INSERT INTO sys_user_role(user_id, role_id) VALUES(#{userId}, #{roleId})")
     void insertUserRole(@Param("userId") Long userId, @Param("roleId") Long roleId);
+
+    @Select("SELECT u.id, u.real_name " +
+            "FROM sys_user u " +
+            "INNER JOIN sys_user_role ur ON u.id = ur.user_id " +
+            "INNER JOIN sys_role r ON ur.role_id = r.id " +
+            "WHERE r.role_code = 'ROLE_DOCTOR' " +
+            "AND u.status = 1 " +
+            "AND u.is_deleted = 0 " +
+            "ORDER BY u.real_name")
+    List<DoctorSimpleVo> selectAvailableDoctors();
+
+    @Select("<script>" +
+            "SELECT ds.id, ds.doctor_id, u.real_name as doctor_name, ds.schedule_date, " +
+            "ds.time_slot, ds.max_appointments, ds.booked_count, ds.status, ds.create_time " +
+            "FROM doctor_schedule ds " +
+            "LEFT JOIN sys_user u ON ds.doctor_id = u.id " +
+            "WHERE 1=1 " +
+            "<if test='doctorName != null and doctorName != \"\"'>" +
+            "AND u.real_name LIKE CONCAT('%', #{doctorName}, '%') " +
+            "</if>" +
+            "<if test='scheduleDate != null'>" +
+            "AND ds.schedule_date = #{scheduleDate} " +
+            "</if>" +
+            "ORDER BY ds.schedule_date DESC, ds.time_slot ASC " +
+            "</script>")
+    Page<ScheduleListVo> selectScheduleList(Page<ScheduleListVo> page,
+            @Param("doctorName") String doctorName,
+            @Param("scheduleDate") LocalDate scheduleDate);
 }

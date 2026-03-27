@@ -18,7 +18,10 @@ import zjc.mapper.UserMapper;
 import zjc.result.Result;
 import zjc.service.CacheService;
 import zjc.service.UserService;
+import zjc.vo.DoctorSimpleVo;
+import zjc.vo.ScheduleListVo;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -56,18 +59,18 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         try {
             User doctor = UserMapper.selectById(doctorSchedule.getDoctorId());
             if (doctor == null) {
-                throw new RuntimeException("医生不存在");
+                throw new BusinessException(400,"医生不存在");
             }
             if (doctor.getStatus() == 0) {
-                throw new RuntimeException("医生状态异常");
+                throw new BusinessException(400,"医生状态异常");
             }
             DoctorSchedule oldDoctorSchedule = UserMapper.getScheduleList(doctorSchedule);
             if (oldDoctorSchedule != null) {
-                throw new RuntimeException("该医生在所选日期和时段已有排班，请检查后重试");
+                throw new BusinessException(400,"该医生在所选日期和时段已有排班，请检查后重试");
             }
             doctorSchedule.setBookedCount(0);
             doctorSchedule.setCreateTime(LocalDateTime.now());
-            doctorSchedule.setStatus(1);
+            doctorSchedule.setStatus("AVAILABLE");
             UserMapper.addshedule(doctorSchedule);
             return Result.success("插入排班成功");
         } catch (Exception e) {
@@ -173,5 +176,20 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         cacheService.delete(USER_CACHE_PREFIX + "info:" + username);
         cacheService.delete(USER_CACHE_PREFIX + "roles:" + userId);
         cacheService.delete(USER_CACHE_PREFIX + "perms:" + userId);
+    }
+
+    @Override
+    public List<DoctorSimpleVo> getAvailableDoctors() {
+        return UserMapper.selectAvailableDoctors();
+    }
+
+    @Override
+    public PageResult<ScheduleListVo> getScheduleList(String doctorName, LocalDate scheduleDate, Integer pageNum, Integer pageSize) {
+        Page<ScheduleListVo> page = new Page<>(pageNum, pageSize);
+        Page<ScheduleListVo> result = UserMapper.selectScheduleList(page, doctorName, scheduleDate);
+        return new PageResult<>(
+                result.getTotal(),
+                (int) result.getPages(),
+                result.getRecords());
     }
 }

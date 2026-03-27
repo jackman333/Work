@@ -1,9 +1,11 @@
 package zjc.controller;
 
+import jdk.dynalink.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import zjc.Vo.PageResult;
+import zjc.annotation.Log;
 import zjc.entity.Supplier;
 import zjc.result.Result;
 import zjc.service.SupplierService;
@@ -21,6 +23,7 @@ public class SupplierController {
     /*
     创建供应商
      */
+    @Log(operation="创建供应商")
     @PreAuthorize("hasRole('ROLE_NURSE')")
     @PostMapping
     public Result<Long> create(@RequestBody Supplier supplier) {
@@ -39,6 +42,7 @@ public class SupplierController {
     /*
     删除供应商
      */
+    @Log(operation="删除供应商")
     @PreAuthorize("hasRole('ROLE_NURSE')")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {

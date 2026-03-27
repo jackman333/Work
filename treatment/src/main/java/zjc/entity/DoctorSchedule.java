@@ -21,13 +21,13 @@ public class DoctorSchedule {
 
     private LocalDate scheduleDate;
 
-    private Object timeSlot;
+    private String timeSlot;
 
     private Integer maxAppointments;
 
     private Integer bookedCount;
 
-    private Object status;
+    private String status;
 
     private LocalDateTime createTime;
 }

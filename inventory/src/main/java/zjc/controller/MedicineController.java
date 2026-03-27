@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import zjc.Vo.PageResult;
+import zjc.annotation.Log;
 import zjc.entity.Medicine;
 import zjc.result.Result;
 import zjc.service.MedicineService;
@@ -13,31 +14,43 @@ import zjc.service.MedicineService;
 public class MedicineController {
     @Autowired
     private MedicineService medicineService;
-
+    /*
+    创建药品
+     */
+    @Log(operation = "创建药品")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
     public Result<Long> create(@RequestBody Medicine medicine) {
         return medicineService.create(medicine);
     }
-
+    /*
+    修改药品
+     */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping
     public Result<Void> update(@RequestBody Medicine medicine) {
         return medicineService.update(medicine);
     }
-
+    /*
+    删除药品
+     */
+    @Log(operation = "删除药品")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         return medicineService.delete(id);
     }
-
+    /*
+    查询药品
+     */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/{id}")
     public Result<Medicine> getById(@PathVariable Long id) {
         return medicineService.getById(id);
     }
-
+    /*
+    查询所有药品
+     */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/list")
     public Result<PageResult<Medicine>> list(

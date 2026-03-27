@@ -6,6 +6,14 @@ import java.time.LocalDate;
 @Data
 public class DoctorScheduleVo {
     /**
+     * 排班ID
+     */
+    private Long id;
+    /**
+     * 医生ID
+     */
+    private Long doctorId;
+    /**
      * 医生姓名
      */
     private String doctorName;

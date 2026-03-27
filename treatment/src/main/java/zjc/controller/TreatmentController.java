@@ -17,10 +17,12 @@ import zjc.service.PrescriptionService;
 import zjc.vo.CategoryOptionVo;
 import zjc.vo.ConsultationListVo;
 import zjc.vo.CreateTestSheetVo;
+import zjc.vo.DoctorScheduleVo;
 import zjc.vo.OwnerWithPetsVo;
 import zjc.vo.PrescriptionDetailVo;
 import zjc.vo.PriceItemOptionVo;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -45,6 +47,22 @@ public class TreatmentController {
     @GetMapping("/owner/pets")
     public Result<OwnerWithPetsVo> getOwnerWithPets(@RequestParam String username) {
         return Result.success(consultationService.getOwnerWithPetsByUsername(username));
+    }
+
+    /**
+     * 护士查询当日医生排班信息
+     */
+    @PreAuthorize("hasRole('ROLE_NURSE')")
+    @GetMapping("/schedule/today")
+    public Result<PageResult<DoctorScheduleVo>> getTodayDoctorSchedule(
+            @RequestParam LocalDate date,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        PageResult<DoctorScheduleVo> pageResult = consultationService.getTodayDoctorSchedule(date, pageNum, pageSize);
+        if (pageResult.getTotal() == 0) {
+            return Result.fail("该时间无医生排班");
+        }
+        return Result.success(pageResult);
     }
 
     @PreAuthorize("hasRole('ROLE_NURSE')")

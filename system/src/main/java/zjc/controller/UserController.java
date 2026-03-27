@@ -1,6 +1,7 @@
 package zjc.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import zjc.Dto.UserAddDTO;
@@ -12,6 +13,11 @@ import zjc.entity.DoctorSchedule;
 import zjc.entity.User;
 import zjc.result.Result;
 import zjc.utils.SecurityContextUtil;
+import zjc.vo.DoctorSimpleVo;
+import zjc.vo.ScheduleListVo;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/user")
@@ -117,6 +123,22 @@ public class UserController {
     @PostMapping("addshedule")
     public Result AddShedule(@RequestBody DoctorSchedule doctorSchedule) {
         return userService.addshedule(doctorSchedule);
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @GetMapping("/doctors")
+    public Result<List<DoctorSimpleVo>> getDoctors() {
+        return Result.success(userService.getAvailableDoctors());
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @GetMapping("/schedule/list")
+    public Result<PageResult<ScheduleListVo>> getScheduleList(
+            @RequestParam(required = false) String doctorName,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate scheduleDate,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        return Result.success(userService.getScheduleList(doctorName, scheduleDate, pageNum, pageSize));
     }
 
 

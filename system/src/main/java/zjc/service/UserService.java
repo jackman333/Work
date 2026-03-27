@@ -7,7 +7,10 @@ import zjc.entity.DoctorSchedule;
 import zjc.entity.PetOwner;
 import zjc.entity.User;
 import zjc.result.Result;
+import zjc.vo.DoctorSimpleVo;
+import zjc.vo.ScheduleListVo;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface UserService extends IService<User> {
@@ -32,4 +35,8 @@ public interface UserService extends IService<User> {
     Result addshedule(DoctorSchedule doctorSchedule);
 
     PageResult<PetOwner> ownerlistPage(Integer pageNum, Integer pageSize);
+
+    List<DoctorSimpleVo> getAvailableDoctors();
+
+    PageResult<ScheduleListVo> getScheduleList(String doctorName, LocalDate scheduleDate, Integer pageNum, Integer pageSize);
 }

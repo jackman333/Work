@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import zjc.Vo.PageResult;
+import zjc.annotation.Log;
 import zjc.dto.AlertHandleDTO;
 import zjc.result.Result;
 import zjc.service.InventoryAlertService;
@@ -35,6 +36,7 @@ public class InventoryAlertController {
     /*
     处理库存预警
      */
+    @Log(operation = "处理库存预警")
     @PutMapping("/handle")
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_NURSE')")
     public Result<Void> handleAlert(@RequestBody AlertHandleDTO dto) {
@@ -51,6 +53,7 @@ public class InventoryAlertController {
         return Result.success(inventoryAlertService.getAlertStats());
     }
 
+    //----------------------------------------接口测试使用--------------------------------------------------
     /*
     手动检查库存预警
      */

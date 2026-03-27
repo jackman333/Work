@@ -9,6 +9,7 @@ import zjc.entity.Appointment;
 import zjc.entity.Consultation;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import zjc.vo.ConsultationListVo;
+import zjc.vo.DoctorScheduleVo;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -43,6 +44,11 @@ public interface ConsultationMapper extends BaseMapper<Consultation> {
     void UpdateStatus(Consultation consultation);
     
     Page<Consultation> selectfinishtoday(Page<Consultation> page, LocalDateTime time);
+
+    /**
+     * 查询当日医生排班信息
+     */
+    Page<DoctorScheduleVo> selectTodayDoctorSchedule(Page<DoctorScheduleVo> page, @Param("date") LocalDate date);
 }
 
 

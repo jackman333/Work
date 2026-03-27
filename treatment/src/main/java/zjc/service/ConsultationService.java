@@ -5,8 +5,11 @@ import zjc.entity.Consultation;
 import com.baomidou.mybatisplus.extension.service.IService;
 import zjc.result.Result;
 import zjc.vo.ConsultationListVo;
+import zjc.vo.DoctorScheduleVo;
 import zjc.vo.OwnerWithPetsVo;
 import zjc.Vo.PageResult;
+
+import java.time.LocalDate;
 
 public interface ConsultationService extends IService<Consultation> {
 
@@ -22,4 +25,9 @@ public interface ConsultationService extends IService<Consultation> {
     Result selectfinishtoday();
 
     PageResult<ConsultationListVo> getOwnerConsultationList(Integer pageNum, Integer pageSize);
+
+    /**
+     * 查询当日医生排班信息
+     */
+    PageResult<DoctorScheduleVo> getTodayDoctorSchedule(LocalDate date, Integer pageNum, Integer pageSize);
 }

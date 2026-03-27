@@ -5,7 +5,9 @@
 <mapper namespace="zjc.mapper.AppointmentMapper">
 
     <select id="selectPageList" resultType="zjc.vo.DoctorScheduleVo">
-        SELECT su.real_name AS doctorName,
+        SELECT ds.id AS id,
+               su.id AS doctorId,
+               su.real_name AS doctorName,
                su.avatar    AS doctorImage,
                ds.schedule_date AS scheduleDate,
                ds.time_slot AS timeSlot,

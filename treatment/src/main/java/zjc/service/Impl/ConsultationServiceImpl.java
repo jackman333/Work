@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import zjc.utils.OrderNoGenerator;
 import zjc.utils.SecurityContextUtil;
 import zjc.vo.ConsultationListVo;
+import zjc.vo.DoctorScheduleVo;
 import zjc.vo.OwnerWithPetsVo;
 
 import java.time.LocalDate;
@@ -175,6 +176,20 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
                 result.getTotal(),
                 (int) result.getPages(),
                 result.getRecords());
+    }
+
+    /**
+     * 查询当日医生排班信息
+     */
+    @Override
+    public PageResult<DoctorScheduleVo> getTodayDoctorSchedule(LocalDate date, Integer pageNum, Integer pageSize) {
+        Page<DoctorScheduleVo> page = new Page<>(pageNum, pageSize);
+        Page<DoctorScheduleVo> result = consultationMapper.selectTodayDoctorSchedule(page, date);
+        return new PageResult<>(
+                result.getTotal(),
+                (int) result.getPages(),
+                result.getRecords()
+        );
     }
 }
 

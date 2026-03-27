@@ -34,7 +34,7 @@ public class DoctorSchedule {
     /**
      * 时段
      */
-    private Object timeSlot;
+    private String timeSlot;
 
     /**
      * 最大预约数
@@ -49,7 +49,7 @@ public class DoctorSchedule {
     /**
      * 状态
      */
-    private Object status;
+    private String status;
 
     /**
      * 
