@@ -94,7 +94,23 @@ public interface UserMapper extends BaseMapper<User> {
             "</if>" +
             "ORDER BY ds.schedule_date DESC, ds.time_slot ASC " +
             "</script>")
-    Page<ScheduleListVo> selectScheduleList(Page<ScheduleListVo> page,
-            @Param("doctorName") String doctorName,
-            @Param("scheduleDate") LocalDate scheduleDate);
+    Page<ScheduleListVo> selectScheduleList(Page<ScheduleListVo> page, @Param("doctorName") String doctorName, @Param("scheduleDate") LocalDate scheduleDate);
+
+    @Select("SELECT * FROM doctor_schedule WHERE id = #{id}")
+    DoctorSchedule selectScheduleById(@Param("id") Long id);
+
+    @Update("<script>" +
+            "UPDATE doctor_schedule SET " +
+            "<if test='doctorId != null'>doctor_id = #{doctorId},</if>" +
+            "<if test='scheduleDate != null'>schedule_date = #{scheduleDate},</if>" +
+            "<if test='timeSlot != null'>time_slot = #{timeSlot},</if>" +
+            "<if test='maxAppointments != null'>max_appointments = #{maxAppointments},</if>" +
+            "<if test='status != null'>status = #{status},</if>" +
+            "update_time = NOW() " +
+            "WHERE id = #{id}" +
+            "</script>")
+    int updateSchedule(DoctorSchedule doctorSchedule);
+
+    @Delete("DELETE FROM doctor_schedule WHERE id = #{id}")
+    int deleteScheduleById(@Param("id") Long id);
 }

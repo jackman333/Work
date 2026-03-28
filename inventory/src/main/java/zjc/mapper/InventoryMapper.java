@@ -56,4 +56,13 @@ public interface InventoryMapper extends BaseMapper<Inventory> {
 
     @Update("UPDATE inventory SET status = 'EXPIRED', update_time = NOW() WHERE id = #{id}")
     int updateStatusToExpired(@Param("id") Long id);
+
+    @Select("SELECT DISTINCT m.id as medicine_id, m.medicine_name " +
+            "FROM medicine m " +
+            "INNER JOIN inventory i ON m.id = i.medicine_id " +
+            "WHERE i.status = 'NORMAL' " +
+            "AND i.quantity > 0 " +
+            "AND i.expiry_date > CURDATE() " +
+            "ORDER BY m.medicine_name ASC")
+    List<Map<String, Object>> selectAvailableMedicines();
 }

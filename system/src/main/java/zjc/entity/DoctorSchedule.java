@@ -55,6 +55,10 @@ public class DoctorSchedule {
      * 
      */
     private LocalDateTime createTime;
+    /*
+    更新时间
+     */
+    private LocalDateTime updateTime;
 
     @Override
     public boolean equals(Object that) {

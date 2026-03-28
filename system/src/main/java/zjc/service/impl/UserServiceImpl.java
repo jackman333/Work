@@ -192,4 +192,48 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 (int) result.getPages(),
                 result.getRecords());
     }
+
+    @Override
+    public Result updateSchedule(DoctorSchedule doctorSchedule) {
+        if (doctorSchedule == null || doctorSchedule.getId() == null) {
+            return Result.fail("排班ID不能为空");
+        }
+        DoctorSchedule existing = UserMapper.selectScheduleById(doctorSchedule.getId());
+        if (existing == null) {
+            return Result.fail("排班记录不存在");
+        }
+        if (existing.getBookedCount() > 0) {
+            return Result.fail("该排班已有预约，无法修改");
+        }
+        if (doctorSchedule.getDoctorId() != null) {
+            User doctor = UserMapper.selectById(doctorSchedule.getDoctorId());
+            if (doctor == null || doctor.getStatus() == 0) {
+                return Result.fail("医生不存在或状态异常");
+            }
+        }
+        int result = UserMapper.updateSchedule(doctorSchedule);
+        if (result > 0) {
+            return Result.success("修改排班成功");
+        }
+        return Result.fail("修改排班失败");
+    }
+
+    @Override
+    public Result deleteSchedule(Long id) {
+        if (id == null || id <= 0) {
+            return Result.fail("排班ID无效");
+        }
+        DoctorSchedule existing = UserMapper.selectScheduleById(id);
+        if (existing == null) {
+            return Result.fail("排班记录不存在");
+        }
+        if (existing.getBookedCount() > 0) {
+            return Result.fail("该排班已有预约，无法删除");
+        }
+        int result = UserMapper.deleteScheduleById(id);
+        if (result > 0) {
+            return Result.success("删除排班成功");
+        }
+        return Result.fail("删除排班失败");
+    }
 }

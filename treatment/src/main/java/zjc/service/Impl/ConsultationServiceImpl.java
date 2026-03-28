@@ -67,7 +67,7 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
         {
             throw  new RuntimeException("创建就诊记录失败");
         }
-        return Result.success();
+        return Result.success(consultation.getConsultationNo());
     }
 
     @Override

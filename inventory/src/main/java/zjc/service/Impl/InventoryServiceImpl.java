@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -185,5 +186,10 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
         Long count=inventoryRecordMapper.selectbydate(LocalDateTime.now());
         return Result.success(count);
 
+    }
+
+    @Override
+    public List<Map<String, Object>> getAvailableMedicines() {
+        return inventoryMapper.selectAvailableMedicines();
     }
 }

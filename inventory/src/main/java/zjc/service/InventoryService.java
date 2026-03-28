@@ -5,6 +5,7 @@ import zjc.entity.Medicine;
 import zjc.result.Result;
 
 import java.util.List;
+import java.util.Map;
 
 public interface InventoryService {
 
@@ -15,4 +16,6 @@ public interface InventoryService {
     Medicine getById(Long medicineId);
 
     Result getTodayDrug();
+
+    List<Map<String, Object>> getAvailableMedicines();
 }

@@ -124,13 +124,17 @@ public class UserController {
     public Result AddShedule(@RequestBody DoctorSchedule doctorSchedule) {
         return userService.addshedule(doctorSchedule);
     }
-
+    /*
+    admin查询可用医生
+     */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/doctors")
     public Result<List<DoctorSimpleVo>> getDoctors() {
         return Result.success(userService.getAvailableDoctors());
     }
-
+    /*
+    admin查询排班
+     */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/schedule/list")
     public Result<PageResult<ScheduleListVo>> getScheduleList(
@@ -141,5 +145,24 @@ public class UserController {
         return Result.success(userService.getScheduleList(doctorName, scheduleDate, pageNum, pageSize));
     }
 
+    /*
+    admin修改排班
+     */
+    @Log(operation = "修改医生排班")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PutMapping("/schedule")
+    public Result updateSchedule(@RequestBody DoctorSchedule doctorSchedule) {
+        return userService.updateSchedule(doctorSchedule);
+    }
+
+    /*
+    admin删除排班
+     */
+    @Log(operation = "删除医生排班")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @DeleteMapping("/schedule/{id}")
+    public Result deleteSchedule(@PathVariable Long id) {
+        return userService.deleteSchedule(id);
+    }
 
 }

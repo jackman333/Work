@@ -39,4 +39,8 @@ public interface UserService extends IService<User> {
     List<DoctorSimpleVo> getAvailableDoctors();
 
     PageResult<ScheduleListVo> getScheduleList(String doctorName, LocalDate scheduleDate, Integer pageNum, Integer pageSize);
+
+    Result updateSchedule(DoctorSchedule doctorSchedule);
+
+    Result deleteSchedule(Long id);
 }
