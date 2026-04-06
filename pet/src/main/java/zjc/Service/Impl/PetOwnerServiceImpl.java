@@ -79,4 +79,16 @@ public class PetOwnerServiceImpl implements PetOwnerService {
         Long count = ownerMapper.getFinishedAppointments(userid);
         return Result.success(count);
     }
+
+    /**
+     * 更新宠物主人头像
+     */
+    @Override
+    public void updateAvatar(Long ownerId, String avatarUrl) {
+        PetOwner petOwner = new PetOwner();
+        petOwner.setId(ownerId);
+        petOwner.setAvatar(avatarUrl);
+        petOwner.setUpdateTime(LocalDateTime.now());
+        ownerMapper.updateById(petOwner);
+    }
 }

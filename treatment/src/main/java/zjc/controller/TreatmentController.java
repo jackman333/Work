@@ -18,7 +18,9 @@ import zjc.service.PrescriptionService;
 import zjc.vo.CategoryOptionVo;
 import zjc.vo.ConsultationListVo;
 import zjc.vo.CreateTestSheetVo;
+import zjc.vo.DoctorConsultationVo;
 import zjc.vo.DoctorScheduleVo;
+import zjc.vo.MedicalRecordListVo;
 import zjc.vo.MedicineOptionVo;
 import zjc.vo.OwnerWithPetsVo;
 import zjc.vo.PrescriptionDetailVo;
@@ -173,5 +175,29 @@ public class TreatmentController {
     public Result<Integer> getFinishToday(){
         Result result=consultationService.selectfinishtoday();
         return result;
+    }
+
+    /**
+     * 宠物主人查询病例档案
+     */
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @GetMapping("/owner/medical-records")
+    public Result<PageResult<MedicalRecordListVo>> getOwnerMedicalRecords(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String petName) {
+        return Result.success(medicalRecordService.getOwnerMedicalRecords(pageNum, pageSize, petName));
+    }
+
+    /**
+     * 医生查询今日接诊单列表
+     */
+    @PreAuthorize("hasRole('ROLE_DOCTOR')")
+    @GetMapping("/doctor/today-consultations")
+    public Result<PageResult<DoctorConsultationVo>> getDoctorTodayConsultations(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String consultationNo) {
+        return Result.success(consultationService.getDoctorTodayConsultations(pageNum, pageSize, consultationNo));
     }
 }

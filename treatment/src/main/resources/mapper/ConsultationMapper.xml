@@ -63,4 +63,26 @@
           AND ds.schedule_date = #{date}
           AND ds.status = 'AVAILABLE'
     </select>
+
+    <!-- 医生查询今日接诊单列表 -->
+    <select id="selectDoctorTodayConsultations" resultType="zjc.vo.DoctorConsultationVo">
+        SELECT c.consultation_no AS consultationNo,
+               po.real_name AS ownerName,
+               p.pet_name AS petName,
+               TIMESTAMPDIFF(YEAR, p.birthday, CURDATE()) AS petAge,
+               p.allergies AS allergies,
+               c.weight AS weight,
+               c.temperature AS temperature,
+               c.heart_rate AS heartRate
+        FROM consultation c
+        LEFT JOIN pet p ON c.pet_id = p.id
+        LEFT JOIN pet_owner po ON c.owner_id = po.id
+        WHERE c.doctor_id = #{doctorId}
+          AND c.visit_date = CURDATE()
+          AND c.status != 'WAITING'
+        <if test="consultationNo != null and consultationNo != ''">
+            AND c.consultation_no LIKE CONCAT('%', #{consultationNo}, '%')
+        </if>
+        ORDER BY c.create_time DESC
+    </select>
 </mapper>

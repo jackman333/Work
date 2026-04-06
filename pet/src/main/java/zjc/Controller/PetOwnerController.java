@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import zjc.Service.PetOwnerService;
 import zjc.Service.PetService;
 import zjc.Vo.PageResult;
@@ -11,8 +12,10 @@ import zjc.entity.Pet;
 import zjc.entity.PetAddDTO;
 import zjc.entity.PetOwner;
 import zjc.entity.PetVaccineRecord;
+import zjc.filetype.FileType;
 import zjc.result.Result;
 import zjc.service.OwnerService;
+import zjc.upload.OssService;
 import zjc.utils.SecurityContextUtil;
 
 import java.util.List;
@@ -29,6 +32,8 @@ public class PetOwnerController {
     private PetOwnerService petOwnerService;
     @Autowired
     private PetService petService;
+    @Autowired
+    private OssService ossService;
 
     /*
     宠物建档
@@ -129,5 +134,27 @@ public class PetOwnerController {
     @GetMapping("/finished")
     public Result getFinishedAppointments() {
         return petOwnerService.getFinishedAppointments();
+    }
+
+    /*
+    宠物主人上传头像
+     */
+    @PreAuthorize("hasRole('ROLE_OWNER')")
+    @PostMapping("/avatar")
+    public Result<String> uploadAvatar(@RequestParam("file") MultipartFile file) {
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            throw new RuntimeException("文件名无效");
+        }
+        String suffix = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
+        if (!FileType.ALLOWED_IMAGE_TYPES.contains(suffix)) {
+            throw new RuntimeException("只支持图片格式: jpg, jpeg, png, gif, webp");
+        }
+
+        String avatarUrl = ossService.uploadFile(file);
+        Long ownerId = SecurityContextUtil.getCurrentUserId();
+        petOwnerService.updateAvatar(ownerId, avatarUrl);
+
+        return Result.success(avatarUrl);
     }
 }

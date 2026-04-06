@@ -28,4 +28,27 @@
         treatment_plan,prognosis,is_contagious,
         create_time,update_time
     </sql>
+
+    <!-- 宠物主人查询病例档案 -->
+    <select id="selectByOwnerId" resultType="zjc.vo.MedicalRecordListVo">
+        SELECT mr.id,
+               p.pet_name AS petName,
+               su.real_name AS doctorName,
+               c.visit_date AS visitDate,
+               mr.chief_complaint AS chiefComplaint,
+               mr.diagnosis,
+               mr.treatment_plan AS treatmentPlan,
+               mr.prognosis,
+               mr.is_contagious AS isContagious,
+               mr.create_time AS createTime
+        FROM medical_record mr
+        LEFT JOIN pet p ON mr.pet_id = p.id
+        LEFT JOIN sys_user su ON mr.doctor_id = su.id
+        LEFT JOIN consultation c ON mr.consultation_id = c.id
+        WHERE p.owner_id = #{ownerId}
+        <if test="petName != null and petName != ''">
+            AND p.pet_name LIKE CONCAT('%', #{petName}, '%')
+        </if>
+        ORDER BY mr.create_time DESC
+    </select>
 </mapper>

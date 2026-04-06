@@ -7,14 +7,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import zjc.filetype.FileType;
+import zjc.mapper.UserMapper;
 import zjc.result.Result;
+import zjc.utils.SecurityContextUtil;
 
 @RestController
 @RequestMapping("/api/file")
 @RequiredArgsConstructor
 public class UploadFileController {
     private final OssService ossService;
-
+    private final UserMapper userMapper;
     /**
      * 文件上传接口
      * POST /api/file/upload

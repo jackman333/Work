@@ -18,4 +18,8 @@ public interface DoctorScheduleMapper extends BaseMapper<DoctorSchedule> {
     @Update("update doctor_schedule set booked_count = booked_count + 1 " +
             "where id = #{scheduleId} AND booked_count < max_appointments")
     int updateBookedCount(Long scheduleId);
+
+    @Update("update doctor_schedule set booked_count = booked_count - 1 " +
+            "where id = #{scheduleId} AND booked_count > 0")
+    int decreaseBookedCount(Long scheduleId);
 }

@@ -151,25 +151,25 @@ public class TimedLocalLockImpl {
             log.debug("清理空闲锁: key={}, 当前锁数量={}", key, lockMap.size());
         }
     }
-    
+    //获取锁状态
     public int getLockMapSize() {
         return lockMap.size();
     }
 
-    public LockStats getLockStats() {
-        int totalLocks = lockMap.size();
-        int activeLocks = 0;
-        int waitingThreads = 0;
-        
-        for (LockEntry entry : lockMap.values()) {
-            if (entry.acquireTime > 0) {
-                activeLocks++;
-            }
-            waitingThreads += entry.lock.getQueueLength();
-        }
-        
-        return new LockStats(totalLocks, activeLocks, waitingThreads);
-    }
+//    public LockStats getLockStats() {
+//        int totalLocks = lockMap.size();
+//        int activeLocks = 0;
+//        int waitingThreads = 0;
+//
+//        for (LockEntry entry : lockMap.values()) {
+//            if (entry.acquireTime > 0) {
+//                activeLocks++;
+//            }
+//            waitingThreads += entry.lock.getQueueLength();
+//        }
+//
+//        return new LockStats(totalLocks, activeLocks, waitingThreads);
+//    }
     /*
     * 锁的元数据
      */
@@ -179,26 +179,26 @@ public class TimedLocalLockImpl {
         volatile long acquireTime = 0;
         volatile String holderThread = null;
     }
-    
-    public static class LockStats {
-        private final int totalLocks;
-        private final int activeLocks;
-        private final int waitingThreads;
-        
-        public LockStats(int totalLocks, int activeLocks, int waitingThreads) {
-            this.totalLocks = totalLocks;
-            this.activeLocks = activeLocks;
-            this.waitingThreads = waitingThreads;
-        }
-        
-        public int getTotalLocks() { return totalLocks; }
-        public int getActiveLocks() { return activeLocks; }
-        public int getWaitingThreads() { return waitingThreads; }
-        
-        @Override
-        public String toString() {
-            return String.format("LockStats{total=%d, active=%d, waiting=%d}", 
-                    totalLocks, activeLocks, waitingThreads);
-        }
-    }
+    //锁状态定义
+//    public static class LockStats {
+//        private final int totalLocks;
+//        private final int activeLocks;
+//        private final int waitingThreads;
+//
+//        public LockStats(int totalLocks, int activeLocks, int waitingThreads) {
+//            this.totalLocks = totalLocks;
+//            this.activeLocks = activeLocks;
+//            this.waitingThreads = waitingThreads;
+//        }
+//
+//        public int getTotalLocks() { return totalLocks; }
+//        public int getActiveLocks() { return activeLocks; }
+//        public int getWaitingThreads() { return waitingThreads; }
+//
+//        @Override
+//        public String toString() {
+//            return String.format("LockStats{total=%d, active=%d, waiting=%d}",
+//                    totalLocks, activeLocks, waitingThreads);
+//        }
+//    }
 }

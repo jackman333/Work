@@ -30,4 +30,9 @@ public interface PetOwnerService {
     Result getWaitingAppointments();
 
     Result getFinishedAppointments();
+
+    /**
+     * 更新宠物主人头像
+     */
+    void updateAvatar(Long ownerId, String avatarUrl);
 }

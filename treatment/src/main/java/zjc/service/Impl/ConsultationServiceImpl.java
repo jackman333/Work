@@ -2,6 +2,7 @@ package zjc.service.Impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Service;
 import zjc.utils.OrderNoGenerator;
 import zjc.utils.SecurityContextUtil;
 import zjc.vo.ConsultationListVo;
+import zjc.vo.DoctorConsultationVo;
 import zjc.vo.DoctorScheduleVo;
 import zjc.vo.OwnerWithPetsVo;
 
@@ -28,7 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
-
+@Slf4j
 @Service
 public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Consultation>
     implements ConsultationService{
@@ -148,6 +150,14 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
         consultation.setStatus("COMPLETED");
         consultation.setEndTime(LocalDateTime.now());
         consultationMapper.UpdateStatus(consultation);
+
+        Long scheduleId = consultationMapper.selectScheduleIdByConsultationId(consultationId);
+        if (scheduleId != null) {
+            int result = doctorScheduleMapper.decreaseBookedCount(scheduleId);
+            if (result != 1) {
+                log.warn("诊疗完成扣减排班已预约数失败，consultationId={}, scheduleId={}", consultationId, scheduleId);
+            }
+        }
     }
 
     @Override
@@ -190,6 +200,20 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
                 (int) result.getPages(),
                 result.getRecords()
         );
+    }
+
+    /**
+     * 医生查询今日接诊单列表
+     */
+    @Override
+    public PageResult<DoctorConsultationVo> getDoctorTodayConsultations(Integer pageNum, Integer pageSize, String consultationNo) {
+        Long doctorId = SecurityContextUtil.getCurrentUserId();
+        Page<DoctorConsultationVo> page = new Page<>(pageNum, pageSize);
+        Page<DoctorConsultationVo> result = consultationMapper.selectDoctorTodayConsultations(page, doctorId, consultationNo);
+        return new PageResult<>(
+                result.getTotal(),
+                (int) result.getPages(),
+                result.getRecords());
     }
 }
 

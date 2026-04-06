@@ -9,6 +9,7 @@ import zjc.entity.Appointment;
 import zjc.entity.Consultation;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import zjc.vo.ConsultationListVo;
+import zjc.vo.DoctorConsultationVo;
 import zjc.vo.DoctorScheduleVo;
 
 import java.time.LocalDate;
@@ -49,6 +50,19 @@ public interface ConsultationMapper extends BaseMapper<Consultation> {
      * 查询当日医生排班信息
      */
     Page<DoctorScheduleVo> selectTodayDoctorSchedule(Page<DoctorScheduleVo> page, @Param("date") LocalDate date);
+
+    @Select("SELECT a.schedule_id FROM consultation c " +
+            "JOIN appointment a ON c.appointment_id = a.id " +
+            "WHERE c.id = #{consultationId}")
+    Long selectScheduleIdByConsultationId(Long consultationId);
+
+    /**
+     * 医生查询今日接诊单列表
+     */
+    Page<DoctorConsultationVo> selectDoctorTodayConsultations(
+            Page<DoctorConsultationVo> page, 
+            @Param("doctorId") Long doctorId, 
+            @Param("consultationNo") String consultationNo);
 }
 
 

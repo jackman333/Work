@@ -1,9 +1,11 @@
 package zjc.service.Impl;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import zjc.Vo.PageResult;
 import zjc.dto.MedicalRecordDTO;
 import zjc.entity.Consultation;
 import zjc.entity.MedicalRecord;
@@ -13,6 +15,7 @@ import zjc.mapper.MedicalRecordMapper;
 import zjc.result.Result;
 import zjc.service.MedicalRecordService;
 import zjc.utils.SecurityContextUtil;
+import zjc.vo.MedicalRecordListVo;
 
 import java.time.LocalDateTime;
 
@@ -49,6 +52,20 @@ public class MedicalRecordServiceImpl extends ServiceImpl<MedicalRecordMapper, M
 
         medicalRecordMapper.insert(medicalRecord);
         return Result.success("上传电子病历成功");
+    }
+
+    /**
+     * 宠物主人查询病例档案
+     */
+    @Override
+    public PageResult<MedicalRecordListVo> getOwnerMedicalRecords(Integer pageNum, Integer pageSize, String petName) {
+        Long ownerId = SecurityContextUtil.getCurrentUserId();
+        Page<MedicalRecordListVo> page = new Page<>(pageNum, pageSize);
+        Page<MedicalRecordListVo> result = medicalRecordMapper.selectByOwnerId(page, ownerId, petName);
+        return new PageResult<>(
+                result.getTotal(),
+                (int) result.getPages(),
+                result.getRecords());
     }
 }
 
