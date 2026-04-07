@@ -29,7 +29,7 @@ public class BillItem {
     /**
      * 项目类型
      */
-    private Object itemType;
+    private String itemType;
 
     /**
      * 项目名称

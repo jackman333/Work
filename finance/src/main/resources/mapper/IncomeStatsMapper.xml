@@ -62,13 +62,15 @@
                CASE bi.item_type
                    WHEN 'MEDICINE' THEN '药品'
                    WHEN 'INSPECTION' THEN '检验'
+                   WHEN 'APPOINTMENT' THEN '预约'
+                   WHEN 'CONSULTATION' THEN '医生诊疗'
                    ELSE '其他'
                END as typeName,
                SUM(bi.total_price) as amount
         FROM bill_item bi
         INNER JOIN bill b ON bi.bill_id = b.id
         WHERE b.payment_status = 'PAID'
-        AND bi.item_type IN ('MEDICINE', 'INSPECTION')
+        AND bi.item_type IN ('MEDICINE', 'INSPECTION', 'APPOINTMENT', 'CONSULTATION')
         GROUP BY bi.item_type
     </select>
 

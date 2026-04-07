@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import zjc.Vo.PageResult;
 import zjc.dto.SettleBillDto;
 import zjc.entity.*;
+import zjc.enums.BillItemTypeEnum;
 import zjc.mapper.*;
 import zjc.result.Result;
 import zjc.service.BillService;
@@ -57,13 +58,26 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
             if (items == null || items.isEmpty()) {
                 return Result.fail("处方明细为空");
             }
+            //计算药品费用
             BigDecimal PrescriptionAmount = items.stream()
                     .map(PrescriptionItem::getTotalPrice)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
+            //计算检验费用
             BigDecimal CheckAmount =inspectionTestSheetMapper.selectbycid(consultation.getId());
             if (CheckAmount==null)
                 CheckAmount=BigDecimal.ZERO;
-            BigDecimal totalAmount=PrescriptionAmount.add(CheckAmount);
+            //预约费用（仅限有预约的就诊）
+            BigDecimal AppointmentAmount = BigDecimal.ZERO;
+            if (consultation.getAppointmentId() != null) {
+                AppointmentAmount = new BigDecimal("50");
+            }
+            //医生诊疗费
+            BigDecimal ConsultationAmount = new BigDecimal("100");
+            //计算总金额
+            BigDecimal totalAmount = PrescriptionAmount
+                    .add(CheckAmount)
+                    .add(AppointmentAmount)
+                    .add(ConsultationAmount);
 
             String billNo= OrderNoGenerator.generate("B");
 
@@ -90,16 +104,57 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
 
             billMapper.insert(bill);
 
-            BillItem billItem = new BillItem();
-            billItem.setBillId(bill.getId());
-            billItem.setItemType("ALL");
-            billItem.setItemName("总计费用");
-            billItem.setRelatedId(prescription.getId());
-            billItem.setUnitPrice(totalAmount);
-            billItem.setQuantity(1);
-            billItem.setTotalPrice(totalAmount);
-            billItem.setCreateTime(LocalDateTime.now());
-            billItemMapper.insert(billItem);
+            //创建收费明细
+            //1. 预约费明细（仅限有预约的就诊）
+            if (AppointmentAmount.compareTo(BigDecimal.ZERO) > 0) {
+                BillItem appointmentItem = new BillItem();
+                appointmentItem.setBillId(bill.getId());
+                appointmentItem.setItemType(BillItemTypeEnum.APPOINTMENT.getCode());
+                appointmentItem.setItemName(BillItemTypeEnum.APPOINTMENT.getName());
+                appointmentItem.setUnitPrice(AppointmentAmount);
+                appointmentItem.setQuantity(1);
+                appointmentItem.setTotalPrice(AppointmentAmount);
+                appointmentItem.setCreateTime(LocalDateTime.now());
+                billItemMapper.insert(appointmentItem);
+            }
+
+            //2. 医生诊疗费明细
+            BillItem consultationItem = new BillItem();
+            consultationItem.setBillId(bill.getId());
+            consultationItem.setItemType(BillItemTypeEnum.CONSULTATION.getCode());
+            consultationItem.setItemName(BillItemTypeEnum.CONSULTATION.getName());
+            consultationItem.setUnitPrice(ConsultationAmount);
+            consultationItem.setQuantity(1);
+            consultationItem.setTotalPrice(ConsultationAmount);
+            consultationItem.setCreateTime(LocalDateTime.now());
+            billItemMapper.insert(consultationItem);
+
+            //3. 药品费明细
+            if (PrescriptionAmount.compareTo(BigDecimal.ZERO) > 0) {
+                BillItem medicineItem = new BillItem();
+                medicineItem.setBillId(bill.getId());
+                medicineItem.setItemType(BillItemTypeEnum.MEDICINE.getCode());
+                medicineItem.setItemName(BillItemTypeEnum.MEDICINE.getName());
+                medicineItem.setRelatedId(prescription.getId());
+                medicineItem.setUnitPrice(PrescriptionAmount);
+                medicineItem.setQuantity(1);
+                medicineItem.setTotalPrice(PrescriptionAmount);
+                medicineItem.setCreateTime(LocalDateTime.now());
+                billItemMapper.insert(medicineItem);
+            }
+
+            //4. 检验费明细
+            if (CheckAmount.compareTo(BigDecimal.ZERO) > 0) {
+                BillItem inspectionItem = new BillItem();
+                inspectionItem.setBillId(bill.getId());
+                inspectionItem.setItemType(BillItemTypeEnum.INSPECTION.getCode());
+                inspectionItem.setItemName(BillItemTypeEnum.INSPECTION.getName());
+                inspectionItem.setUnitPrice(CheckAmount);
+                inspectionItem.setQuantity(1);
+                inspectionItem.setTotalPrice(CheckAmount);
+                inspectionItem.setCreateTime(LocalDateTime.now());
+                billItemMapper.insert(inspectionItem);
+            }
 
             log.info("收费单创建成功：{}，总金额：{}", billNo, totalAmount);
 
