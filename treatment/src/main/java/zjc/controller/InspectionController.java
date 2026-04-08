@@ -24,7 +24,7 @@ public class InspectionController {
     检验分类管理
      */
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/category/list")
     public Result<PageResult<InspectionCategory>> categoryList(
             @RequestParam(defaultValue = "1") Integer pageNum,
@@ -33,28 +33,28 @@ public class InspectionController {
     }
 
     // 根据ID查询
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/category/{id}")
     public Result<InspectionCategory> getCategoryById(@PathVariable Long id) {
         return inspectionCategoryService.getById(id);
     }
 
     // 添加
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @PostMapping("/category/add")
     public Result addCategory(@RequestBody InspectionCategory inspectionCategory) {
         return inspectionCategoryService.add(inspectionCategory);
     }
 
     // 修改
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @PutMapping("/category/update")
     public Result updateCategory(@RequestBody InspectionCategory inspectionCategory) {
         return inspectionCategoryService.update(inspectionCategory);
     }
 
     // 删除
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @DeleteMapping("/category/delete/{id}")
     public Result deleteCategory(@PathVariable Long id) {
         return inspectionCategoryService.deleteById(id);
@@ -64,7 +64,7 @@ public class InspectionController {
     检验项目价格管理
      */
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/price/list")
     public Result<PageResult<InspectionPrice>> priceList(
             @RequestParam(defaultValue = "1") Integer pageNum,
@@ -73,14 +73,14 @@ public class InspectionController {
     }
 
     // 根据ID查询
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/price/{id}")
     public Result<InspectionPrice> getPriceById(@PathVariable Long id) {
         return inspectionPriceService.getById(id);
     }
 
     // 根据分类编码查询
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/price/category/{categoryCode}")
     public Result<PageResult<InspectionPrice>> listByCategory(
             @PathVariable String categoryCode,
@@ -90,21 +90,21 @@ public class InspectionController {
     }
 
     // 添加
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @PostMapping("/price/add")
     public Result addPrice(@RequestBody InspectionPrice inspectionPrice) {
         return inspectionPriceService.add(inspectionPrice);
     }
 
     // 修改
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @PutMapping("/price/update")
     public Result updatePrice(@RequestBody InspectionPrice inspectionPrice) {
         return inspectionPriceService.update(inspectionPrice);
     }
 
     // 删除
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @DeleteMapping("/price/delete/{id}")
     public Result deletePrice(@PathVariable Long id) {
         return inspectionPriceService.deleteById(id);

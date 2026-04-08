@@ -18,7 +18,7 @@ public class MedicineController {
     创建药品
      */
     @Log(operation = "创建药品")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @PostMapping
     public Result<Long> create(@RequestBody Medicine medicine) {
         return medicineService.create(medicine);
@@ -26,7 +26,7 @@ public class MedicineController {
     /*
     修改药品
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @PutMapping
     public Result<Void> update(@RequestBody Medicine medicine) {
         return medicineService.update(medicine);
@@ -35,7 +35,7 @@ public class MedicineController {
     删除药品
      */
     @Log(operation = "删除药品")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         return medicineService.delete(id);
@@ -43,7 +43,7 @@ public class MedicineController {
     /*
     查询药品
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/{id}")
     public Result<Medicine> getById(@PathVariable Long id) {
         return medicineService.getById(id);
@@ -51,7 +51,7 @@ public class MedicineController {
     /*
     查询所有药品
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/list")
     public Result<PageResult<Medicine>> list(
             @RequestParam(defaultValue = "1") Integer pageNum,

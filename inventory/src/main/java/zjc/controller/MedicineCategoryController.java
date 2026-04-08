@@ -18,7 +18,7 @@ public class MedicineCategoryController {
      * 新增分类
      */
     @Log(operation = "新增分类")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @PostMapping
     public Result<Long> create(@RequestBody MedicineCategory medicineCategory) {
         return medicineCategoryService.create(medicineCategory);
@@ -26,7 +26,7 @@ public class MedicineCategoryController {
     /**
      * 修改分类
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @PutMapping
     public Result<Void> update(@RequestBody MedicineCategory medicineCategory) {
         return medicineCategoryService.update(medicineCategory);
@@ -35,7 +35,7 @@ public class MedicineCategoryController {
      * 删除分类
      */
     @Log(operation = "删除分类")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         return medicineCategoryService.delete(id);
@@ -43,7 +43,7 @@ public class MedicineCategoryController {
     /**
      * 根据ID查询分类
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/{id}")
     public Result<MedicineCategory> getById(@PathVariable Long id) {
         return medicineCategoryService.getById(id);
@@ -51,7 +51,7 @@ public class MedicineCategoryController {
     /**
      * 查询分类列表
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_NURSE')")
     @GetMapping("/list")
     public Result<PageResult<MedicineCategory>> list(
             @RequestParam(defaultValue = "1") Integer pageNum,
