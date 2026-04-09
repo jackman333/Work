@@ -224,14 +224,16 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
 
     @Override
     public Result<BillDetailVo> getBillByConsultationNo(String consultationNo) {
-        Long ownerId = SecurityContextUtil.getCurrentUserId();
+        Long currentUserId = SecurityContextUtil.getCurrentUserId();
+        String userType = SecurityContextUtil.getCurrentUserType();
         
         Consultation consultation = consultationMapper.selectByConsultationNo(consultationNo);
         if (consultation == null) {
             return Result.fail("就诊记录不存在: " + consultationNo);
         }
         
-        if (!consultation.getOwnerId().equals(ownerId)) {
+        //员工可以查看所有账单，宠物主人只能查看自己的账单
+        if ("OWNER".equals(userType) && !consultation.getOwnerId().equals(currentUserId)) {
             return Result.fail("无权查看此账单");
         }
 
