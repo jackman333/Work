@@ -6,6 +6,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import zjc.Vo.PageResult;
 import zjc.entity.*;
+import zjc.exception.BusinessException;
 import zjc.Mapper.PetMapper;
 import zjc.Service.PetService;
 import org.springframework.stereotype.Service;
@@ -37,11 +38,11 @@ public class PetServiceImpl extends ServiceImpl<PetMapper, Pet>
         Pet pet = petMapper.selectById(id);
         if (pet == null)
         {
-            throw new RuntimeException("查无宠物");
+            throw new BusinessException(404, "宠物不存在");
         }
         if (!pet.getOwnerId().equals(userId))
         {
-            throw new RuntimeException("无权限操作此宠物");
+            throw new BusinessException(403, "无权限操作此宠物信息");
         }
         PetVO petVO = new PetVO();
         BeanUtils.copyProperties(pet, petVO);
@@ -53,7 +54,7 @@ public class PetServiceImpl extends ServiceImpl<PetMapper, Pet>
         Long userId = SecurityContextUtil.getCurrentUserId();
         Pet pet0 = petMapper.selectById(userId);
         if (pet0 == null){
-            throw new RuntimeException("无此宠物");
+            throw new BusinessException(404, "宠物信息不存在，无法更新");
         }
         Pet pet = new Pet();
         BeanUtils.copyProperties(petUpdateDTO, pet);
@@ -73,7 +74,7 @@ public class PetServiceImpl extends ServiceImpl<PetMapper, Pet>
         }
         catch (Exception e) {
             log.error("疫苗添加失败: "+e.getMessage());
-            throw new RuntimeException(e.getMessage());
+            throw new BusinessException(500, "疫苗添加失败，请稍后重试");
         }
         return Result.success("疫苗添加成功");
     }

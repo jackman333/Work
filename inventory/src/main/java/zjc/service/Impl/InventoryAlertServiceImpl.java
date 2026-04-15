@@ -14,6 +14,7 @@ import zjc.entity.InventoryAlert;
 import zjc.entity.Medicine;
 import zjc.enums.AlertStatus;
 import zjc.enums.AlertType;
+import zjc.exception.BusinessException;
 import zjc.mapper.InventoryAlertMapper;
 import zjc.mapper.InventoryMapper;
 import zjc.service.InventoryAlertService;
@@ -79,10 +80,10 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
     public void handleAlert(AlertHandleDTO dto) {
         InventoryAlert alert = inventoryAlertMapper.selectById(dto.getId());
         if (alert == null) {
-            throw new RuntimeException("预警记录不存在");
+            throw new BusinessException(404, "库存预警记录不存在");
         }
         if (AlertStatus.RESOLVED.name().equals(alert.getStatus())) {
-            throw new RuntimeException("该预警已处理");
+            throw new BusinessException(400, "该库存预警已处理，无需重复操作");
         }
         inventoryAlertMapper.resolveAlert(dto.getId(), dto.getHandleRemark());
         log.info("处理库存预警：ID={}，备注={}", dto.getId(), dto.getHandleRemark());

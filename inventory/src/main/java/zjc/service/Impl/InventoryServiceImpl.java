@@ -13,6 +13,7 @@ import zjc.dto.InventoryInboundDTO;
 import zjc.entity.Inventory;
 import zjc.entity.InventoryRecord;
 import zjc.entity.Medicine;
+import zjc.exception.BusinessException;
 import zjc.mapper.InventoryMapper;
 import zjc.mapper.InventoryRecordMapper;
 import zjc.service.InventoryService;
@@ -59,7 +60,7 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
             List<Inventory> batches = inventoryMapper.selectAvailableBatches(medicineId);
 
             if (batches.isEmpty()) {
-                throw new RuntimeException("药品ID：" + medicineId + " 无可用库存");
+                throw new BusinessException(400, "药品ID：" + medicineId + " 无可用库存，请先入库");
             }
 
             // 按批次扣减库存
@@ -73,7 +74,7 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
                 int updatedRows =inventoryMapper.deductStock(batch.getId(), deductQty);
                 if (updatedRows != 1)
                 {
-                    throw new RuntimeException("库存扣减失败，请稍后重试");
+                    throw new BusinessException(500, "库存扣减失败，请稍后重试");
                 }
 
                 // 计算金额
@@ -116,7 +117,7 @@ public class InventoryServiceImpl extends ServiceImpl<InventoryMapper, Inventory
             }
 
             if (remainingQuantity > 0) {
-                throw new RuntimeException("药品ID：" + medicineId + " 库存不足，缺少：" + remainingQuantity);
+                throw new BusinessException(400, "药品ID：" + medicineId + " 库存不足，缺少数量：" + remainingQuantity);
             }
 
             return result;

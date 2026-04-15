@@ -78,7 +78,7 @@ public class AppointMentServiceImpl implements AppointMentService {
         appointment.setStatus(AppointmentStatus.PENDING);
         int insertResult=AppointmentMapper.addAppointment(appointment);
         if (insertResult != 1) {
-            throw new RuntimeException("预约单插入失败");
+            throw new BusinessException(500, "预约单创建失败，请稍后重试");
         }
         int updateres=AppointmentMapper.updateSchedule(appointment.getScheduleId());
         if (updateres!=1)
@@ -112,8 +112,8 @@ public class AppointMentServiceImpl implements AppointMentService {
             return Result.success(pageResult);
         }catch (Exception e)
         {
-            log.error("查询预约失败",e.getMessage());
-            throw new RuntimeException("查询预约失败："+e.getMessage());
+            log.error("查询预约失败", e);
+            throw new BusinessException(500, "查询预约失败，请稍后重试");
         }
     }
 

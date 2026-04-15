@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import zjc.Dto.PetOwnerDto;
+import zjc.exception.BusinessException;
 import zjc.mapper.PetOwnerMapper;
 import zjc.mapper.UserMapper;
 import zjc.service.OwnerService;
@@ -57,7 +58,7 @@ public class OwnerServiceImpl extends ServiceImpl<UserMapper, User> implements O
         PetOwner petOwner0 = petOwnerMapper.selectByUsername(petOwnerDto.getUsername());
         if (petOwner0 != null)
         {
-            throw new RuntimeException("用户名已存在");
+            throw new BusinessException(400, "用户名已存在，请更换用户名");
         }
         PetOwner petOwner = new PetOwner();
         BeanUtils.copyProperties(petOwnerDto, petOwner);

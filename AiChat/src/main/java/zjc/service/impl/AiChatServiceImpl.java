@@ -136,7 +136,7 @@ public class AiChatServiceImpl implements AiChatService {
                 .doOnComplete(() -> {
                     String response = fullResponse.toString();
                     conversationMemory.addMessage(conversationIdRef.get(), new AssistantMessage(response));
-//                    conversationMemory.saveToDatabase(conversationIdRef.get(), request.getMessage(), response);
+                    conversationMemory.saveToDatabase(conversationIdRef.get(), request.getMessage(), response);
                     log.info("流式对话完成，会话ID: {}", conversationIdRef.get());
                 })
                 .doOnError(error -> log.error("流式对话异常", error));

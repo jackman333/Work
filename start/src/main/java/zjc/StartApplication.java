@@ -7,7 +7,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication(scanBasePackages = "zjc")
-@MapperScan("zjc.mapper")
+@MapperScan({"zjc.mapper", "zjc.Mapper"})
 @EnableScheduling
 @EnableAsync
 public class StartApplication {

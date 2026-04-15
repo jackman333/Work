@@ -5,6 +5,7 @@ import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import zjc.dto.InventoryDeductDTO;
+import zjc.exception.BusinessException;
 import zjc.service.InventoryService;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public class InventoryLockImpl {
             // 2. 获取锁：等待10秒，持有锁30秒（可根据业务调整）
             boolean locked = lock.tryLock(10, 30, TimeUnit.SECONDS);
             if (!locked) {
-                throw new RuntimeException("当前扣减库存的请求过多，请稍后重试");
+                throw new BusinessException(429, "当前扣减库存的请求过多，请稍后重试");
             }
             // 3. 加锁后执行库存扣减逻辑（先进先出）
             List<InventoryDeductDTO> deductList =inventoryService.deductInventory(medicineId, requiredQuantity, relatedId, relatedType, operatorId);
@@ -38,7 +39,7 @@ public class InventoryLockImpl {
 
         }catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException("获取库存锁失败", e);
+            throw new BusinessException(500, "获取库存锁失败，请重试");
         } finally {
             // 5. 释放锁（必须在finally中，防止死锁）
             if (lock.isHeldByCurrentThread()) {

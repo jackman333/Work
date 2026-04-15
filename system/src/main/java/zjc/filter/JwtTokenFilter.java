@@ -49,6 +49,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
         
+        // 如果没有 Authorization 头，继续执行（SecurityConfig 会根据配置决定是否需要认证）
         if (header == null || !header.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;

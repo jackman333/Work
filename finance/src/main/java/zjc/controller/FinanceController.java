@@ -27,6 +27,14 @@ public class FinanceController {
     @Autowired
     private IncomeStatsService incomeStatsService;
     /**
+     * 创建账单
+     */
+    @PreAuthorize("hasRole('ROLE_NURSE')")
+    @PostMapping("/bill/from-prescription/{consultationNo}")
+    public Result<String> create(@PathVariable("consultationNo") String consultationNo) {
+        return billService.createBillFromPrescription(consultationNo);
+    }
+    /**
      * 结算账单
      */
     @Log(operation = "结算账单")
@@ -44,9 +52,9 @@ public class FinanceController {
         return billService.getBillDetail(billNo);
     }
     /**
-     * 根据就诊单号获取账单详情
+     * 根据petConsultationNo获取账单详情
      */
-    @PreAuthorize("hasAnyRole('ROLE_NURSE','ROLE_OWNER')")
+    @PreAuthorize("hasRole('ROLE_OWNER')")
     @GetMapping("/bill/consultation/{consultationNo}")
     public Result<BillDetailVo> getByConsultationNo(@PathVariable("consultationNo") String consultationNo) {
         return billService.getBillByConsultationNo(consultationNo);

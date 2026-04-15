@@ -12,6 +12,7 @@ import zjc.entity.Pet;
 import zjc.entity.PetAddDTO;
 import zjc.entity.PetOwner;
 import zjc.entity.PetVaccineRecord;
+import zjc.exception.BusinessException;
 import zjc.filetype.FileType;
 import zjc.result.Result;
 import zjc.service.OwnerService;
@@ -144,11 +145,11 @@ public class PetOwnerController {
     public Result<String> uploadAvatar(@RequestParam("file") MultipartFile file) {
         String originalFilename = file.getOriginalFilename();
         if (originalFilename == null || !originalFilename.contains(".")) {
-            throw new RuntimeException("文件名无效");
+            throw new BusinessException(400, "文件名无效，请选择正确的文件");
         }
         String suffix = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
         if (!FileType.ALLOWED_IMAGE_TYPES.contains(suffix)) {
-            throw new RuntimeException("只支持图片格式: jpg, jpeg, png, gif, webp");
+            throw new BusinessException(400, "只支持图片格式: jpg, jpeg, png, gif, webp");
         }
 
         String avatarUrl = ossService.uploadFile(file);

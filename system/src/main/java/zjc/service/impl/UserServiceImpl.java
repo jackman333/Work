@@ -74,7 +74,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             UserMapper.addshedule(doctorSchedule);
             return Result.success("插入排班成功");
         } catch (Exception e) {
-            throw new RuntimeException("添加排班失败: " + e.getMessage());
+            log.error("添加排班失败", e);
+            throw new BusinessException(500, "添加排班失败，请稍后重试");
         }
     }
 

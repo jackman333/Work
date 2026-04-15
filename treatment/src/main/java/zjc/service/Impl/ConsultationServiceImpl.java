@@ -17,7 +17,6 @@ import zjc.mapper.ConsultationMapper;
 import zjc.mapper.DoctorScheduleMapper;
 import zjc.Mapper.OwnerMapper;
 import zjc.result.Result;
-import zjc.service.BillService;
 import zjc.service.ConsultationService;
 import org.springframework.stereotype.Service;
 import zjc.utils.OrderNoGenerator;
@@ -41,8 +40,6 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
     private DoctorScheduleMapper doctorScheduleMapper;
     @Autowired
     private OwnerMapper ownerMapper;
-    @Autowired
-    private BillService billService;
     //有预约创建就诊记录
     @Transactional
     @Override
@@ -70,7 +67,8 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
 
         }catch (Exception e)
         {
-            throw  new RuntimeException("创建就诊记录失败");
+            log.error("创建就诊记录失败", e);
+            throw  new BusinessException(500, "创建就诊记录失败");
         }
         return Result.success(consultation.getConsultationNo());
     }
@@ -124,11 +122,14 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
 
             int updateResult = doctorScheduleMapper.updateBookedCount(consultationDto.getScheduleId());
             if (updateResult != 1) {
-                throw new RuntimeException("号源已被约满，创建就诊记录失败");
+                throw new BusinessException(400, "号源已被约满，创建就诊记录失败");
             }
 
+        } catch (BusinessException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("创建就诊记录失败: " + e.getMessage());
+            log.error("创建就诊记录失败", e);
+            throw new BusinessException(500, "创建就诊记录失败");
         }
         return Result.success();
     }
@@ -160,28 +161,6 @@ public class ConsultationServiceImpl extends ServiceImpl<ConsultationMapper, Con
             if (result != 1) {
                 log.warn("诊疗完成扣减排班已预约数失败，consultationId={}, scheduleId={}", consultationId, scheduleId);
             }
-        }
-
-        //自动创建收费单
-        try {
-            Consultation consultationEntity = consultationMapper.selectById(consultationId);
-            if (consultationEntity == null) {
-                log.error("就诊记录不存在，consultationId={}", consultationId);
-                return;
-            }
-
-            String consultationNo = consultationEntity.getConsultationNo();
-            Result<String> billResult = billService.createBillFromPrescription(consultationNo);
-
-            if (billResult.getCode() == 200) {
-                log.info("诊疗结束自动创建收费单成功，consultationNo={}, billNo={}",
-                    consultationNo, billResult.getData());
-            } else {
-                log.error("诊疗结束自动创建收费单失败: consultationNo={}, error={}",
-                    consultationNo, billResult.getMsg());
-            }
-        } catch (Exception e) {
-            log.error("诊疗结束自动创建收费单异常", e);
         }
     }
 

@@ -109,7 +109,7 @@ public class InspectionTestSheetServiceImpl extends ServiceImpl<InspectionTestSh
             // 3.1 查询价目表
             InspectionPrice price = priceMapper.selectByCode(itemReq.getItemCode());
             if (price == null) {
-                throw new RuntimeException("项目不存在：" + itemReq.getItemCode());
+                throw new BusinessException(400, "检验项目不存在：" + itemReq.getItemCode());
             }
 
             // 3.2 确定数量

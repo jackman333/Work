@@ -11,6 +11,7 @@ import zjc.Vo.PageResult;
 import zjc.dto.SettleBillDto;
 import zjc.entity.*;
 import zjc.enums.BillItemTypeEnum;
+import zjc.exception.BusinessException;
 import zjc.mapper.*;
 import zjc.result.Result;
 import zjc.service.BillService;
@@ -170,7 +171,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
             return Result.success(billNo);
         } catch (Exception e) {
             log.error("创建收费单失败", e);
-            throw new RuntimeException("创建收费单失败：" + e.getMessage());
+            throw new BusinessException(500, "创建收费单失败，请稍后重试");
         }
     }
 
@@ -224,16 +225,14 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
 
     @Override
     public Result<BillDetailVo> getBillByConsultationNo(String consultationNo) {
-        Long currentUserId = SecurityContextUtil.getCurrentUserId();
-        String userType = SecurityContextUtil.getCurrentUserType();
+        Long ownerId = SecurityContextUtil.getCurrentUserId();
         
         Consultation consultation = consultationMapper.selectByConsultationNo(consultationNo);
         if (consultation == null) {
             return Result.fail("就诊记录不存在: " + consultationNo);
         }
         
-        //员工可以查看所有账单，宠物主人只能查看自己的账单
-        if ("OWNER".equals(userType) && !consultation.getOwnerId().equals(currentUserId)) {
+        if (!consultation.getOwnerId().equals(ownerId)) {
             return Result.fail("无权查看此账单");
         }
 

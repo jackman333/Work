@@ -3,9 +3,11 @@ package zjc.upload;
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import zjc.config.OssConfig;
+import zjc.exception.BusinessException;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -15,6 +17,7 @@ import java.util.UUID;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OssService {
 
     private final OssConfig ossConfig;
@@ -53,7 +56,8 @@ public class OssService {
                     + ossConfig.getEndpoint() + "/" + objectName;
             return url;
         } catch (IOException e) {
-            throw new RuntimeException("文件上传失败", e);
+            log.error("文件上传失败", e);
+            throw new BusinessException(500, "文件上传失败，请稍后重试");
         } finally {
             // 6. 关闭客户端
             ossClient.shutdown();

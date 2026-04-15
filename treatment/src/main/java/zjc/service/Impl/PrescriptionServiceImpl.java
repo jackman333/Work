@@ -83,7 +83,7 @@ public class PrescriptionServiceImpl extends ServiceImpl<PrescriptionMapper, Pre
             );
 
             if (CollectionUtils.isEmpty(deductList)) {
-                throw new RuntimeException("药品库存扣减失败，药品ID：" + itemDTO.getMedicineId());
+                throw new BusinessException(400, "药品库存扣减失败，药品ID：" + itemDTO.getMedicineId());
             }
 
             Medicine medicine = inventoryService.getById(itemDTO.getMedicineId());

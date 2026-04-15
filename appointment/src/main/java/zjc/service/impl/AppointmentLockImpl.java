@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import zjc.annotation.Log;
 import zjc.dto.AppointmentDto;
+import zjc.exception.BusinessException;
 import zjc.result.Result;
 import zjc.service.AppointMentService;
 
@@ -36,17 +37,15 @@ public class AppointmentLockImpl{
         try {
             // 获取锁：等待10秒，锁自动过期30秒（Redisson默认开启看门狗，自动续期）
             boolean lockAcquired = lock.tryLock(10,30,TimeUnit.SECONDS);
-//            System.out.println("lockKey：" + lockKey + "，获取锁结果：" + lockAcquired);
             if (!lockAcquired) {
-                // 获取锁失败，返回友好提示
-                throw new RuntimeException("预约繁忙，请稍后重试！");
+                throw new BusinessException(429, "预约繁忙，请稍后重试");
             }
             // 调用带事务的内部方法处理业务逻辑
             String appointmentNo = appointmentService.addAppointment(appointmentDto);
             return Result.success(appointmentNo);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException("预约请求被中断，请重试！");
+            throw new BusinessException(500, "预约请求被中断，请重试");
         } catch (Exception e) {
             // 业务异常，统一返回
             return Result.fail("预约失败：" + e.getMessage());
@@ -56,7 +55,7 @@ public class AppointmentLockImpl{
                 try {
                     lock.unlock();
                 }catch (Exception e){
-                    throw new RuntimeException("释放锁异常：" + e.getMessage());
+                    throw new BusinessException(500, "释放锁异常，请联系管理员");
                 }
             }
         }
