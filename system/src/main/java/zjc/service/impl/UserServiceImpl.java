@@ -144,9 +144,20 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (user == null || user.getId() == null) {
             return false;
         }
+        boolean passwordChanged = false;
+        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+            if (!user.getPassword().startsWith("$2a$") && !user.getPassword().startsWith("$2b$")) {
+                user.setPassword(passwordEncoder.encode(user.getPassword()));
+                passwordChanged = true;
+            }
+        } else {
+            user.setPassword(null);
+        }
         boolean result = UserMapper.updateById(user) > 0;
-        if (user.getLastLoginTime()==null) {
-            if (result) {
+        if (result) {
+            if (passwordChanged) {
+                clearUserCacheById(user.getId());
+            } else if (user.getLastLoginTime() == null) {
                 clearUserCacheById(user.getId());
             }
         }

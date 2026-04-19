@@ -50,8 +50,22 @@ public class PetOwnerServiceImpl implements PetOwnerService {
     @Override
     public void update(PetOwner petOwner) {
         petOwner.setUpdateTime(LocalDateTime.now());
-        petOwner.setPassword(passwordEncoder.encode(petOwner.getPassword()));
-        ownerMapper.updateById(petOwner);
+        log.info("更新宠物主人信息, ID: {}, 密码字段: {}", petOwner.getId(), petOwner.getPassword());
+        if (petOwner.getPassword() != null && !petOwner.getPassword().isEmpty()) {
+            if (!petOwner.getPassword().startsWith("$2a$") && !petOwner.getPassword().startsWith("$2b$")) {
+                String encodedPassword = passwordEncoder.encode(petOwner.getPassword());
+                petOwner.setPassword(encodedPassword);
+                petOwner.setId(SecurityContextUtil.getCurrentUserId());
+                log.info("密码已加密, 新密码: {}", encodedPassword);
+            } else {
+                log.info("密码已是BCrypt格式，跳过加密");
+            }
+        } else {
+            petOwner.setPassword(null);
+            log.info("密码为空，设置为null，不更新密码字段");
+        }
+        int result = ownerMapper.updateById(petOwner);
+        log.info("更新结果: {}", result);
     }
 
     @Override
