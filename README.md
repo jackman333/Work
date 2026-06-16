@@ -559,10 +559,10 @@ mvn clean package -DskipTests
 
 ## 联系方式
 
-- **项目维护者**：zjc
-- **邮箱**：zjc@example.com
-- **项目地址**：https://github.com/zjc/pet-hospital
-- **问题反馈**：https://github.com/zjc/pet-hospital/issues
+- **项目维护者**：czy
+- **邮箱**：206475965@qq.com
+- **项目地址**：https://github.com/Work/Pet-hospital
+- **问题反馈**：https://github.com/Work/Pet-hospital/issues
 
 ## 致谢
 
